@@ -1,0 +1,34 @@
+using ShopSight.Domain.HealthChecks;
+using ShopSight.Domain.Shops;
+
+namespace ShopSight.Application.HealthChecks;
+
+public class HealthCheckService(
+    IShopRepository shops,
+    IHealthCheckRepository healthChecks,
+    IAnswerProvider answerProvider,
+    TimeProvider timeProvider)
+{
+    public async Task<HealthCheckResponse?> RunAsync(Guid shopId)
+    {
+        var shop = await shops.FindAsync(shopId);
+        if (shop is null)
+        {
+            return null;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        HealthCheck.EnsureCanRun(await healthChecks.FindLatestAsync(shopId), now);
+
+        var answers = await answerProvider.AskAsync(shop, HealthCheckQuestions.For(shop));
+        var healthCheck = HealthCheck.Create(shop, answers, now);
+        await healthChecks.AddAsync(healthCheck);
+        return HealthCheckResponse.From(healthCheck);
+    }
+
+    public async Task<HealthCheckResponse?> GetLatestAsync(Guid shopId)
+    {
+        var healthCheck = await healthChecks.FindLatestAsync(shopId);
+        return healthCheck is null ? null : HealthCheckResponse.From(healthCheck);
+    }
+}

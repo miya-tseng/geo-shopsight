@@ -22,6 +22,35 @@ namespace ShopSight.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ShopSight.Domain.HealthChecks.HealthCheck", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AccuracyRate")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Results")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("VisibilityRate")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShopId", "CreatedAt");
+
+                    b.ToTable("health_checks", (string)null);
+                });
+
             modelBuilder.Entity("ShopSight.Domain.Shops.Shop", b =>
                 {
                     b.Property<Guid>("Id")
@@ -117,6 +146,15 @@ namespace ShopSight.Infrastructure.Data.Migrations
                             Reservation = "online",
                             Telephone = "02-0000-0002"
                         });
+                });
+
+            modelBuilder.Entity("ShopSight.Domain.HealthChecks.HealthCheck", b =>
+                {
+                    b.HasOne("ShopSight.Domain.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("ShopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
