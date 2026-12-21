@@ -22,7 +22,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ShopSight.Domain\ShopSight.Domain.csproj" />
-    <ProjectReference Include="..\..\src\ShopSight.Application\ShopSight.Application.csproj" />
   </ItemGroup>
 
 </Project>

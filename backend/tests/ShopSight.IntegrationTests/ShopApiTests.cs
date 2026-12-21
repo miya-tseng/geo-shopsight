@@ -1,0 +1,71 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc;
+using ShopSight.Application.Shops;
+using ShopSight.Infrastructure.Data;
+using ShopSight.IntegrationTests.Support;
+
+namespace ShopSight.IntegrationTests;
+
+public class ShopApiTests
+{
+    [Test]
+    public async Task CreateShop_ThenGet_ReturnsSavedValues()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+
+        var created = await client.CreateShopAsync(ApiClient.ValidShop);
+        var shop = await client.GetFromJsonAsync<ShopResponse>($"/api/shops/{created.Id}");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shop!.Name, Is.EqualTo("巷口小館 二代店"));
+            Assert.That(shop.OpenTime, Is.EqualTo("11:30"));
+            Assert.That(shop.ClosedDays, Is.EqualTo(new[] { 1 }));
+            Assert.That(shop.PriceRange, Is.EqualTo("300_600"));
+        });
+    }
+
+    [Test]
+    public async Task CreateShop_WithBlankName_Returns422()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/shops", ApiClient.ValidShop with { Name = " " });
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That(problem!.Extensions["field"]!.ToString(), Is.EqualTo("name"));
+            Assert.That(problem.Detail, Is.EqualTo("請填寫店名"));
+        });
+    }
+
+    [Test]
+    public async Task CreateShop_WithSqlInjectionText_StoresItAsPlainText()
+    {
+        const string name = "x'); DROP TABLE shops; --";
+        using var client = TestEnvironment.Factory.CreateClient();
+
+        var created = await client.CreateShopAsync(ApiClient.ValidShop with { Name = name });
+        var shop = await client.GetFromJsonAsync<ShopResponse>($"/api/shops/{created.Id}");
+        var seeded = await client.GetAsync($"/api/shops/{DemoData.ShopA}");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shop!.Name, Is.EqualTo(name));
+            Assert.That(seeded.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        });
+    }
+
+    [Test]
+    public async Task GetShop_WithUnknownId_Returns404()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/shops/{Guid.NewGuid()}");
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+}
