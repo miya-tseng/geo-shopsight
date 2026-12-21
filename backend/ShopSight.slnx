@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShopSight.Api/ShopSight.Api.csproj" />
+    <Project Path="src/ShopSight.Application/ShopSight.Application.csproj" />
+    <Project Path="src/ShopSight.Domain/ShopSight.Domain.csproj" />
+    <Project Path="src/ShopSight.Infrastructure/ShopSight.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShopSight.IntegrationTests/ShopSight.IntegrationTests.csproj" />
+    <Project Path="tests/ShopSight.UnitTests/ShopSight.UnitTests.csproj" />
+  </Folder>
+</Solution>

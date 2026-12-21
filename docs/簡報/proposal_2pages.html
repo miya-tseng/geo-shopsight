@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>ShopSight｜產品提案</title>
+<style>
+  @page { size: 1600px 900px; margin: 0; }
+  :root {
+    --bg: #f7f7f8;
+    --surface-2: #f4f4f5;
+    --border: #e4e4e7;
+    --ink: #09090b;
+    --ink-2: #3f3f46;
+    --muted: #71717a;
+    --teal: #4fb19d;
+    --teal-dark: #2d7d6d;
+    --teal-bg: #eef8f5;
+    --rose: #b4536b;
+    --rose-bg: #fcf1f3;
+    --amber: #b07d12;
+    --amber-bg: #fbf3dc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 1600px; height: 900px; padding: 30px 44px 22px;
+    background: var(--bg);
+    display: flex; flex-direction: column; gap: 16px;
+    overflow: hidden; page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .title small { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+  .tagline { font-size: 17px; font-weight: 600; color: var(--teal-dark); margin-top: 3px; }
+  .meta { text-align: right; font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  .grid { display: grid; gap: 16px; min-height: 0; }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; min-height: 0;
+  }
+  .q { display: flex; align-items: baseline; gap: 10px; font-size: 19px; font-weight: 700; }
+  .q .badge { font-size: 13px; color: #fff; background: var(--teal-dark); padding: 1px 9px; border-radius: 6px; }
+  .q .sub { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .lede { text-wrap: balance; font-size: 17px; font-weight: 600; color: var(--teal-dark); background: var(--teal-bg); border-radius: 10px; padding: 9px 14px; }
+  .label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+  .note { font-size: 12px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 4px; vertical-align: 1px; }
+  .tag.obs { background: var(--teal-bg); color: var(--teal-dark); }
+  .tag.hyp { background: var(--amber-bg); color: var(--amber); }
+
+  .scene { display: grid; grid-template-columns: 1fr 24px 1.15fr 24px 1fr; align-items: stretch; }
+  .scene .arrow { display: grid; place-items: center; color: var(--teal-dark); font-weight: 700; font-size: 18px; }
+  .bubble { border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.6; }
+  .bubble .who { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.03em; }
+  .bubble.user { background: var(--surface-2); }
+  .bubble.ai { background: #fff; border: 1px solid var(--border); }
+  .bubble.ai .no { color: var(--rose); font-weight: 600; }
+  .bubble.why { background: var(--rose-bg); }
+  .bubble.why .who { color: var(--rose); }
+  .bubble.why li { list-style: none; padding-left: 14px; position: relative; }
+  .bubble.why li::before { content: "✕"; position: absolute; left: 0; color: var(--rose); font-size: 11px; top: 2px; }
+
+  .impact { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .impact div { border-radius: 10px; border: 1px solid var(--border); padding: 11px 14px; font-size: 14px; color: var(--ink-2); }
+  .impact b { display: block; font-size: 15.5px; color: var(--ink); margin-bottom: 2px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat { border-radius: 10px; background: var(--surface-2); padding: 12px 14px; }
+  .stat .num { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--teal-dark); }
+  .stat .num small { font-size: 14px; font-weight: 600; margin-left: 2px; }
+  .stat p { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.45; }
+  .stat .src { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .matrix { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+  .matrix th, .matrix td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+  .matrix th:first-child, .matrix td:first-child { text-align: left; color: var(--ink-2); }
+  .matrix thead th { font-size: 14px; font-weight: 700; vertical-align: bottom; }
+  .matrix thead th small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .matrix .us { background: var(--teal-bg); }
+  .matrix thead .us { border-radius: 10px 10px 0 0; color: var(--teal-dark); }
+  .matrix tr:last-child td { border-bottom: 0; }
+  .matrix tr:last-child .us { border-radius: 0 0 10px 10px; }
+  .yes { color: var(--teal-dark); font-weight: 700; font-size: 17px; }
+  .no { color: #c4c4c9; font-weight: 700; font-size: 16px; }
+  .part { color: var(--amber); font-weight: 700; font-size: 16px; }
+  .price { font-size: 13.5px; color: var(--ink-2); }
+  .cmp2 { font-size: 13.5px; table-layout: fixed; }
+  .cmp2 col.k { width: 150px; }
+  .cmp2 th, .cmp2 td { padding: 6px 10px; text-align: left; line-height: 1.45; }
+  .cmp2 td:first-child { font-weight: 600; white-space: nowrap; }
+  .cmp2 td .yes, .cmp2 td .no, .cmp2 td .part { font-size: 14px; margin-right: 2px; }
+  .cmp2 thead th { text-align: left; }
+
+  .reasons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .reasons div { border-radius: 10px; background: var(--surface-2); padding: 11px 14px; font-size: 14px; color: var(--ink-2); }
+  .reasons b { display: block; font-size: 15.5px; color: var(--ink); }
+
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+  .steps li { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 12px 9px 14px; background: var(--surface-2); font-size: 13.5px; font-weight: 600; color: var(--ink-2); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); margin-right: -6px; padding-left: 22px; }
+  .steps li:first-child { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); border-radius: 8px 0 0 8px; padding-left: 14px; }
+  .steps li.is-feature { background: var(--teal-bg); color: var(--teal-dark); }
+  .steps li span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; font-size: 11.5px; flex-shrink: 0; }
+  .steps li.is-feature span { background: var(--teal-dark); color: #fff; }
+  .steps li small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: auto; padding-right: 6px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; min-height: 0; }
+  .feature { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 12px 0; overflow: hidden; min-height: 0; }
+  .feature header { display: flex; align-items: baseline; gap: 8px; }
+  .feature header em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--teal-dark); border-radius: 5px; padding: 0 6px; }
+  .feature header b { font-size: 15.5px; }
+  .feature p { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; min-height: 57px; }
+  .shot { position: relative; flex: 1; min-height: 150px; margin: 4px -12px 0; border-top: 1px solid var(--border); background: #fff; overflow: hidden; }
+  .shot img { width: 100%; height: auto; display: block; }
+  .shot::after { content: ""; position: absolute; inset: auto 0 0 0; height: 36px; background: linear-gradient(rgb(255 255 255 / 0), #fff); }
+
+  .not-one { display: grid; grid-template-columns: auto auto 1fr 1fr; gap: 16px; align-items: baseline; border: 1px dashed #d4d4d8; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; color: var(--ink-2); }
+  .not-one .not-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .not-one b { font-size: 14px; color: var(--ink); }
+  .not-one b::before { content: "✕ "; color: var(--muted); }
+  .not-one em { font-style: normal; font-weight: 600; color: var(--muted); margin-right: 6px; font-size: 12px; }
+
+  .path { display: grid; grid-template-columns: 1fr 22px 1fr; align-items: stretch; }
+  .path .arrow { display: grid; place-items: center; color: var(--teal-dark); font-weight: 700; }
+  .path div.box { border-radius: 10px; padding: 9px 12px; font-size: 12.5px; color: var(--ink-2); }
+  .path .now { background: var(--teal-bg); }
+  .path .later { background: var(--surface-2); }
+  .path b { display: block; font-size: 13.5px; color: var(--ink); }
+
+  .money { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .money > div { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; border-top-width: 3px; }
+  .money .income { border-top-color: var(--teal); }
+  .money .cost { border-top-color: #a1a1aa; }
+  .money-kind { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+  .money .income .money-kind { color: var(--teal-dark); }
+  .q4 { gap: 10px; padding-bottom: 14px; }
+  .q4 .label { margin-bottom: 4px !important; }
+  .page:last-child { gap: 12px; }
+  .money-sum { margin-top: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .money .big { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .money .big small { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .money p { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+
+  .risks { display: grid; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .risks div { display: grid; grid-template-columns: 128px 1fr; gap: 8px; }
+  .risks b { color: var(--ink); }
+
+  .ms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: ms; }
+  .ms div { position: relative; border-top: 3px solid var(--teal); padding-top: 6px; font-size: 12.5px; color: var(--ink-2); counter-increment: ms; }
+  .ms div::before { content: "第 " counter(ms) " 項"; display: block; font-size: 11px; font-weight: 700; color: var(--teal-dark); }
+
+  .verify { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: stretch; }
+  .hypo { background: var(--teal-dark); color: #fff; border-radius: 12px; padding: 12px 18px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .hypo .label { color: #cdeee6; }
+  .hypo strong { font-size: 18px; line-height: 1.45; }
+  .hypo-note { font-size: 12.5px; line-height: 1.55; color: #d9f0ea; }
+  .phases { display: flex; flex-direction: column; gap: 8px; }
+  .timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .timeline span { position: relative; padding: 3px 10px; border-radius: 6px; background: var(--teal-bg); color: var(--teal-dark); font-size: 12px; font-weight: 700; }
+  .timeline span:not(:last-child)::after { content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%); color: var(--teal-dark); font-size: 12px; }
+  .phase-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; }
+  .phase { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px; overflow: hidden; }
+  .phase > b { font-size: 15px; }
+  .phase dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; }
+  .phase dt { color: var(--muted); font-weight: 600; }
+  .phase dd { color: var(--ink-2); }
+  .gate { display: flex; align-items: baseline; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border); margin-top: auto; }
+  .gate span { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .gate strong { font-size: 18px; letter-spacing: -0.01em; }
+  .pivot { margin: 0 -14px -8px; padding: 6px 14px; background: var(--amber-bg); font-size: 12px; color: var(--ink-2); }
+  .pivot span { font-weight: 700; color: var(--amber); margin-right: 6px; }
+
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: auto; }
+  .refs { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .refs b { color: var(--ink-2); margin-right: 6px; }
+  .pageno { font-size: 12px; color: var(--muted); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header class="head">
+    <div class="logo">
+      <svg width="48" height="48" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="ss-bg" x1="6" y1="4" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4fb19d"/>
+      <stop offset="1" stop-color="#1f5f53"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="13" fill="url(#ss-bg)"/>
+  <path d="M23 10.5c-6.35 0-11.5 4.98-11.5 11.2 0 7.9 9.5 16.4 10.6 17.35a1.4 1.4 0 0 0 1.8 0C25 38.1 34.5 29.6 34.5 21.7c0-6.22-5.15-11.2-11.5-11.2z" fill="#fff"/>
+  <circle cx="23" cy="21.6" r="5.4" fill="#2d7d6d"/>
+  <circle cx="24.9" cy="19.7" r="1.7" fill="#fff"/>
+  <path d="M36.5 6.5l1.15 3.1 3.1 1.15-3.1 1.15-1.15 3.1-1.15-3.1-3.1-1.15 3.1-1.15z" fill="#fff"/>
+</svg>
+      <div>
+        <div class="title">ShopSight<small>在地店家的 GEO 健檢｜產品提案</small></div>
+        <div class="tagline">附近這麼多家，AI 為什麼推薦隔壁、不推薦你？ShopSight 找出原因，告訴你去哪改。</div>
+      </div>
+    </div>
+    <div class="meta">產品提案<br>Prototype：.NET Web API、PostgreSQL、Nuxt<br>2026 年 12 月</div>
+  </header>
+
+  <div class="grid" style="grid-template-columns: 1fr 1fr; flex: 1;">
+    <section class="card">
+      <div class="q"><span class="badge">Q1</span>誰需要它？</div>
+      <p class="lede">仰賴在地客源、缺乏行銷人力的小型餐廳（單店或少數分店）。</p>
+
+      <div>
+        <div class="label" style="margin-bottom:6px">情境</div>
+        <div class="scene">
+          <div class="bubble user"><span class="who">客人問 AI</span>「大安區週一晚上有開、可以訂位的餐廳？」</div>
+          <div class="arrow">→</div>
+          <div class="bubble ai"><span class="who">AI 回答</span>推薦了附近另外 3 家<br><span class="no">✕ 沒有你，雖然你週一有開、也能訂位</span></div>
+          <div class="arrow">→</div>
+          <div class="bubble why"><span class="who">原因</span><ul><li>Google 地圖、IG 沒寫可以訂位</li><li>2023 年的食記寫「週一公休」</li></ul></div>
+        </div>
+      </div>
+
+      <div class="impact">
+        <div><b>現在怎麼做</b>老闆只顧 Google 地圖和 IG，看不到 AI 怎麼說</div>
+        <div><b>少了客人</b>條件沒寫清楚，AI 推薦了隔壁</div>
+        <div><b>白跑、負評</b>AI 說有開，客人到了才發現公休</div>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom:6px">觀察事實 <span class="tag obs">已觀察</span></div>
+        <div class="stats">
+          <div class="stat"><div class="num">3<small>倍</small></div><p>AI 搜尋的提問長度，約為傳統搜尋的 3 倍</p><div class="src">Google 2026</div></div>
+          <div class="stat"><div class="num">52<small>%</small></div><p>在地 AI 搜尋中，餐廳是最常被問的類別</p><div class="src">Yext 2026（美國）</div></div>
+          <div class="stat"><div class="num">7<small>成</small></div><p>台灣人每週用 AI 助理；38% 購物時參考 AI</p><div class="src">萬事達卡 2026</div></div>
+          <div class="stat"><div class="num">3<small>/ 8 家</small></div><p>ChatGPT 推薦的店，公休或營業時間和 Google 地圖不符</p><div class="src">自行實測 2026-12-17</div></div>
+        </div>
+      </div>
+      <p class="note"><span class="tag hyp">假設</span> 老闆在乎客人被隔壁拿走，也願意照清單修正資訊，在 Q5 驗證。</p>
+    </section>
+
+    <section class="card">
+      <div class="q"><span class="badge">Q2</span>你的創意是什麼？</div>
+      <p class="lede">讓在地店家掌握 AI 的推薦與描述，並知道該從哪裡修正。</p>
+
+      <table class="matrix cmp2">
+        <colgroup><col class="k"><col><col><col></colgroup>
+        <thead>
+          <tr>
+            <th></th>
+            <th>hogiah<small>台灣・GEO 監測</small></th>
+            <th>BrightLocal<small>國外・在地 AI 能見度</small></th>
+            <th class="us">ShopSight</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>對象</td><td>品牌、店家；<b>以官網為單位</b></td><td>單店、代理商</td><td class="us">沒有官網也能用</td></tr>
+          <tr><td>題目怎麼來</td><td>自己定義題目</td><td>依類別建議再修改</td><td class="us">依店家資料自動產生</td></tr>
+          <tr><td>依地點提問</td><td><span class="part">△</span> 全台灣；城市級需洽詢</td><td><span class="yes">✓</span> 以店家地點為準</td><td class="us"><span class="yes">✓</span> 依鄉鎮市區</td></tr>
+          <tr><td>聲量、競品、引用來源</td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td class="us"><span class="yes">✓</span></td></tr>
+          <tr><td>核對店家資訊</td><td><span class="part">△</span> 幻覺檢查，未說明欄位</td><td><span class="no">✕</span> 官網未提及</td><td class="us"><span class="yes">✓</span> 營業時間等 5 欄</td></tr>
+          <tr><td>追到寫錯的文章</td><td><span class="no">✕</span> 官網未提及</td><td><span class="no">✕</span> 官網未提及</td><td class="us"><span class="yes">✓</span></td></tr>
+          <tr><td>修正建議</td><td>改自家網站（FAQ 等）</td><td>行動清單、目錄刊登</td><td class="us">改哪篇文章、改成什麼</td></tr>
+          <tr><td>台灣、繁中</td><td><span class="yes">✓</span></td><td><span class="no">✕</span> 美、英、加、澳</td><td class="us"><span class="yes">✓</span></td></tr>
+          <tr><td>月費</td><td class="price">NT$990 起（約 25 題）</td><td class="price">US$31 起（年繳）</td><td class="us price"><b>NT$490 起</b> <span class="tag hyp">假設</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">依官網公開資訊，查詢日 2026-12-18，待試用確認。hogiah 已有幻覺檢查與餐飲方案，差異在不需官網、錯誤追到文章。</p>
+
+      <div>
+        <div class="label" style="margin-bottom:6px">小店願意改用的理由</div>
+        <div class="reasons">
+          <div><b>沒有官網也能用</b>只要填店家資料，不用輸入網域、不用自己想題目</div>
+          <div><b>錯誤追到文章</b>不是分數報表，而是「哪篇文章寫錯、要改成什麼」</div>
+          <div><b>價格對小店友善</b>約 hogiah 入門方案的一半 <span class="tag hyp">假設</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span class="refs">標示 <span class="tag hyp">假設</span> 的內容尚未驗證，列入 Q5 驗證。</span>
+    <span class="pageno">1 / 2</span>
+  </div>
+</section>
+
+<section class="page">
+  <div class="grid" style="grid-template-columns: 1.6fr 1fr; flex: 1;">
+    <section class="card">
+      <div class="q"><span class="badge">Q3</span>如何縮小範圍？<span class="sub">一條流程、三項功能</span></div>
+      <ol class="steps">
+        <li><span>1</span>填店家資料</li>
+        <li class="is-feature"><span>2</span>一鍵健檢</li>
+        <li class="is-feature"><span>3</span>看報告與來源</li>
+        <li class="is-feature"><span>4</span>照清單修正</li>
+        <li class="is-loop"><span>5</span>重新健檢<small>↺ 回到 2</small></li>
+      </ol>
+      <div class="features">
+        <article class="feature">
+          <header><em>功能 1</em><b>一鍵健檢報告</b></header>
+          <p>依店家資料產生 7 題問 4 個 AI；核對營業時間、公休、訂位、限時、價位，算出能見度與排名</p>
+          <div class="shot"><img src="img/shot-health.png" alt="一鍵健檢報告：AI 講錯的地方與引用來源"></div>
+        </article>
+        <article class="feature">
+          <header><em>功能 2</em><b>來源分析</b></header>
+          <p>找出 AI 是引用哪篇文章才講錯，以及哪些文章只推競品</p>
+          <div class="shot"><img src="img/shot-sources.png" alt="來源分析：寫錯你的文章"></div>
+        </article>
+        <article class="feature">
+          <header><em>功能 3</em><b>修正清單</b></header>
+          <p>依嚴重度排序，列出要改哪篇文章、改成什麼；改完打勾、重新健檢</p>
+          <div class="shot"><img src="img/shot-fix.png" alt="修正清單：要改的文章"></div>
+        </article>
+      </div>
+      <div class="not-one">
+        <span class="not-label">刻意不做</span>
+        <b>定期自動監測</b>
+        <span><em>理由</em>每次健檢約 NT$15，自動監測會持續產生費用；先驗證老闆會不會照清單改</span>
+        <span><em>何時做</em>有店家願意付費、需要長期追蹤時</span>
+      </div>
+    </section>
+
+    <section class="card q4">
+      <div class="q"><span class="badge">Q4</span>如何進入市場？</div>
+      <div>
+        <div class="label" style="margin-bottom:6px">第一批使用者</div>
+        <div class="path">
+          <div class="box now"><b>先：直接寄免費報告</b>給 2 個商圈中沒被 AI 推薦的獨立餐廳</div>
+          <div class="arrow">→</div>
+          <div class="box later"><b>後：透過合作夥伴</b>網站工作室、POS 商當加值服務 <span class="tag hyp">假設</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:6px">收費與成本</div>
+        <div class="money">
+          <div class="income">
+            <span class="money-kind">向店家收費（收入）</span>
+            <div class="big">NT$490 <small>／月起</small></div>
+            <p>第一次健檢免費；月費含每週重新健檢 <span class="tag hyp">假設</span></p>
+          </div>
+          <div class="cost">
+            <span class="money-kind">每次健檢的花費（成本）</span>
+            <div class="big">約 NT$15 <small>／次</small></div>
+            <p>約 30 次 SerpApi 查詢，加上 Gemini 判讀 <span class="tag hyp">估算</span></p>
+          </div>
+        </div>
+        <p class="money-sum">每家店每週健檢 1 次：成本約 NT$60／月，收入 NT$490／月，<b>毛利約 NT$430</b>；SerpApi 方案月費約 NT$2,400，<b>約 5 家付費店家即可打平</b></p>
+        <p class="money-sum">上線所需資源：1 人開發、SerpApi 與 Gemini 的 API 金鑰、一台雲端主機</p>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:6px">風險與對策</div>
+        <div class="risks">
+          <div><b>AI 不會馬上更新</b><span>改完隔幾天再健檢，報告顯示和上次的差異</span></div>
+          <div><b>連鎖店佔據推薦</b><span>先聚焦條件明確的問題，例如週一有開、可訂位、適合聚餐</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:6px">首月里程碑</div>
+        <div class="ms">
+          <div>完成 2 個商圈的健檢報告</div>
+          <div>寄出 10 份，2 家願意試用</div>
+          <div>2 家照清單改完並重新健檢</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="flex: 0 0 auto;">
+    <div class="q"><span class="badge">Q5</span>如何驗證有人需要？<span class="sub">14 天，以下為計畫與門檻，尚未執行</span></div>
+    <div class="verify">
+      <div class="hypo">
+        <span class="label">最重要的假設</span>
+        <strong>老闆看到報告，會照清單去修正資訊</strong>
+        <span class="hypo-note">看「回覆 → 試用 → 修改 → 付費」每一步有沒有過門檻</span>
+      </div>
+      <div class="phases">
+        <div class="timeline">
+          <span>第 1～3 天・不需接觸店家</span>
+          <span>第 4～10 天・接觸 10 家</span>
+          <span>第 11～14 天・追蹤試用的 2～3 家</span>
+        </div>
+        <div class="phase-row">
+          <article class="phase">
+            <b>找得出錯誤嗎？</b>
+            <dl>
+              <dt>做法</dt><dd>2 個商圈的餐廳各跑一次健檢</dd>
+              <dt>指標</dt><dd>可修正的錯誤類型</dd>
+            </dl>
+            <div class="gate"><span>門檻</span><strong>≥ 3 種</strong></div>
+            <div class="pivot"><span>未達標</span>改成只做資訊正確性檢查</div>
+          </article>
+          <article class="phase">
+            <b>老闆有興趣嗎？</b>
+            <dl>
+              <dt>做法</dt><dd>寄健檢報告給沒被推薦的獨立餐廳</dd>
+              <dt>指標</dt><dd>回覆數、試用數</dd>
+            </dl>
+            <div class="gate"><span>門檻</span><strong>≥ 3 回覆、≥ 2 試用</strong></div>
+            <div class="pivot"><span>未達標</span>改從網站工作室切入，由他們賣給客戶</div>
+          </article>
+          <article class="phase">
+            <b>會改、會付費嗎？</b>
+            <dl>
+              <dt>做法</dt><dd>追蹤修改、重新健檢，詢問付費意願</dd>
+              <dt>指標</dt><dd>完成修改、願意付費</dd>
+            </dl>
+            <div class="gate"><span>門檻</span><strong>≥ 2 修改、≥ 1 付費</strong></div>
+            <div class="pivot"><span>未達標</span>改成網站或 POS 商的內建功能</div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <p class="refs"><b>參考資料</b>Google AI Mode 使用報告 2026（blog.google）・Yext 2026-03 消費者調查（bccinteractive.com）・萬事達卡 2026 台灣 AI 使用調查（udn.com）・hogiah、BrightLocal 官網功能與價格・SerpApi 價格（serpapi.com/pricing）・自行實測紀錄（docs/03_實測紀錄.md）</p>
+    <span class="pageno">2 / 2</span>
+  </div>
+</section>
+
+</body>
+</html>
