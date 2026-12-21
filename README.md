@@ -50,6 +50,7 @@
 | Node.js | 20 以上（開發時使用 26） |
 | npm | 10 以上 |
 | .NET SDK | 10.0（`global.json` 指定 10.0.404） |
+| Docker | 後端資料庫與整合測試使用 |
 
 ## 啟動方式
 
@@ -75,13 +76,26 @@ npm run build
 
 ### 後端
 
+需要 Docker（啟動 PostgreSQL；整合測試也會用 Testcontainers 自動建立資料庫）。
+
 ```bash
 cd backend
-dotnet build
+docker compose up -d
+dotnet run --project src/ShopSight.Api --launch-profile http
+```
+
+| 網址 | 用途 |
+|---|---|
+| http://localhost:5180/swagger | Swagger UI（只在 Development 環境開放） |
+| http://localhost:5180/health | 檢查 API 與資料庫連線，正常時回傳 `Healthy` |
+
+`appsettings.Development.json` 的資料庫帳密只用於本機 Docker，不是正式環境的密碼；正式環境改用環境變數 `ConnectionStrings__Default`。
+
+```bash
 dotnet test
 ```
 
-API 預設埠為 5180。前端設定 `NUXT_PUBLIC_API_MODE=http` 後，會把 `/api/**` 轉到 `SHOPSIGHT_API_URL`（預設 `http://localhost:5180`）。
+前端設定 `NUXT_PUBLIC_API_MODE=http` 後，會把 `/api/**` 轉到 `SHOPSIGHT_API_URL`（預設 `http://localhost:5180`）。
 
 ## 測試資料
 

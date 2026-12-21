@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    container_name: shopsight-db
+    environment:
+      POSTGRES_USER: shopsight
+      POSTGRES_PASSWORD: shopsight
+      POSTGRES_DB: shopsight
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopsight"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+volumes:
+  pgdata:
