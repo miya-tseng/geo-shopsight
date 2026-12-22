@@ -1,11 +1,13 @@
 # ShopSight：在地店家的 GEO 健檢（Prototype）
 
-附近這麼多家，AI 為什麼推薦隔壁、不推薦你？ShopSight 用客人常問的問題去問 ChatGPT、Gemini、AI Overviews、AI Mode，和店家資料逐項比對，找出 AI 沒推薦你、講錯你的地方，以及錯誤是從哪篇文章來的。
+附近這麼多家，AI 為什麼推薦隔壁、不推薦你？ShopSight 用客人常問的問題去問 Gemini、AI Overviews、AI Mode（ChatGPT 需 SerpApi 付費方案），和店家資料逐項比對，找出 AI 沒推薦你、講錯你的地方，以及 AI 引用了哪些網頁。
 
 - 產品提案：`docs/簡報/ShopSight_產品提案_2頁.pdf`
 - 決策紀錄：`docs/adr/`
+- AI 使用與資安紀錄：`docs/05_AI使用與資安紀錄.md`
+- 實測紀錄：`docs/03_實測紀錄.md`
 
-> 目前狀態：**前端 prototype 可操作，使用 Mock API**；後端 .NET 專案已建立分層架構，核心流程開發中。示範資料皆為虛構。
+> 目前狀態：**後端核心流程可用**（.NET 10 Web API ＋ PostgreSQL，透過 SerpApi 取得真實 AI 回答）；前端 Nuxt 可切換「Mock API」與「.NET API」兩種模式。
 
 ## 核心流程
 
@@ -15,10 +17,10 @@
 
 | 頁面 | 路徑 | 功能 |
 |---|---|---|
-| 健檢報告 | `/` | 第一次使用時引導；健檢後顯示能見度、能見度排名、講對率。分「數據總覽」（排名、趨勢、各平台表現、引用來源）與「逐題看回答」（7 題 × 4 個 AI 的回答與錯誤） |
-| 來源分析 | `/sources` | AI 引用的文章依「寫錯你」「只推競品」「寫對你」分組，依影響題數排序 |
-| 修正清單 | `/fix` | 依嚴重度排序，列出要改的文章與自家平台；打勾標記完成，改完重新健檢 |
-| 店家資料 | `/shop` | 地址（全台 22 縣市、368 鄉鎮市區）、營業時間、公休日、訂位方式、用餐限時、每人價位；「儲存並開始健檢」 |
+| 健檢報告 | `/` | 一句話結論、推薦矩陣（每個 AI × 每個找店問題）、能見度排名、講對率、趨勢；「逐題看回答」可看每個 AI 的原文與錯誤 |
+| 來源分析 | `/sources` | AI 引用的網頁，依「寫錯你」「只推競品」「寫對你」分組 |
+| 修正清單 | `/fix` | 依嚴重度排序；打勾標記完成，改完重新健檢 |
+| 店家資料 | `/shop` | 地址（全台 22 縣市、368 鄉鎮市區）、營業時間、公休日、訂位方式、用餐限時、每人價位 |
 
 ### 健檢的 7 個問題
 
@@ -26,11 +28,11 @@
 
 | 階段 | 類型 | 例子 | 檢查什麼 |
 |---|---|---|---|
-| 認知・找店 | 非品牌題 | 週六晚上想在大安區找間適合 6 個人聚餐、可以訂位、人均 300～600 元的餐廳？ | 有沒有被推薦 |
-| 認知・找店 | 非品牌題 | 今天週六晚上 7 點，大安區附近還有開的餐廳嗎？ | 有沒有被推薦 |
-| 考慮・比較 | 品牌題 | 巷口小館和青禾餐館，哪間比較適合家庭聚餐？ | 限時、價位 |
-| 考慮・比較 | 品牌題 | 巷口小館好不好吃？適合帶長輩去嗎？ | 營業狀態 |
-| 決策・出發前 | 品牌題 | 巷口小館週一有開嗎？幾點關門？ | 公休日、營業時間 |
+| 認知・找店 | 非品牌題 | 週末想在大安區找間適合聚餐的台菜餐廳，有推薦嗎？ | 有沒有被推薦、推薦了哪些競品 |
+| 認知・找店 | 非品牌題 | 今天週日晚上 7 點，大安區附近還有開的餐廳嗎？（星期依營業日產生） | 有沒有被推薦 |
+| 考慮・比較 | 品牌題 | 巷口小館適合家庭聚餐嗎？大概要花多少？ | 價位、限時 |
+| 考慮・比較 | 品牌題 | 巷口小館好不好吃？適合帶長輩去嗎？ | 是否說已歇業 |
+| 決策・出發前 | 品牌題 | 巷口小館週一有開嗎？幾點關門？ | 公休日、關門時間 |
 | 決策・出發前 | 品牌題 | 巷口小館一個人大概要花多少？用餐會限時嗎？ | 價位、限時 |
 | 決策・出發前 | 品牌題 | 週末想跟朋友去巷口小館，需要先訂位嗎？ | 訂位方式 |
 
@@ -39,44 +41,23 @@
 | 指標 | 算法 |
 |---|---|
 | 能見度 | 非品牌題的回答中，有提到這家店的比例 |
-| 能見度排名 | 依能見度和 AI 提到的其他店家比較，同分同名次 |
+| 能見度排名 | 和競品比較能見度，同分同名次。競品是 Google 地圖上「同縣市區＋同類型」的店家（每次健檢查一次） |
 | 講對率 | 品牌題的回答中，完全沒有講錯的比例 |
-| 嚴重度 | 公休日講錯、說已歇業：高；營業時間、限時、價位、訂位講錯、沒被推薦：中 |
+| 嚴重度 | 公休日講錯、說已歇業：高；關門時間、限時、價位、訂位講錯、沒被推薦：中 |
 
 ## 環境需求
 
 | 項目 | 版本 |
 |---|---|
+| .NET SDK | 10.0（`global.json` 指定 10.0.404） |
+| Docker | PostgreSQL 17 與整合測試（Testcontainers）使用 |
 | Node.js | 20 以上（開發時使用 26） |
 | npm | 10 以上 |
-| .NET SDK | 10.0（`global.json` 指定 10.0.404） |
-| Docker | 後端資料庫與整合測試使用 |
+| SerpApi 金鑰 | 選用。沒有設定時，所有店家都使用固定的模擬回答 |
 
 ## 啟動方式
 
-### 前端（Mock API）
-
-```bash
-cd frontend
-npm install
-npm run dev -- --port 3123
-```
-
-打開 http://localhost:3123 ，選一個示範帳號進入。畫面右上角顯示「Mock API」。
-
-Mock 資料存在瀏覽器的 sessionStorage，關閉分頁即還原。
-
-其他指令：
-
-```bash
-npm test
-npm run typecheck
-npm run build
-```
-
-### 後端
-
-需要 Docker（啟動 PostgreSQL；整合測試也會用 Testcontainers 自動建立資料庫）。
+### 1. 後端
 
 ```bash
 cd backend
@@ -84,113 +65,194 @@ docker compose up -d
 dotnet run --project src/ShopSight.Api --launch-profile http
 ```
 
+啟動時會自動套用 migration，並建立示範店「巷口小館」。
+
 | 網址 | 用途 |
 |---|---|
 | http://localhost:5180/swagger | Swagger UI（只在 Development 環境開放） |
 | http://localhost:5180/health | 檢查 API 與資料庫連線，正常時回傳 `Healthy` |
 
-`appsettings.Development.json` 的資料庫帳密只用於本機 Docker，不是正式環境的密碼；正式環境改用環境變數 `ConnectionStrings__Default`。
+`appsettings.Development.json` 的資料庫帳密只用於本機 Docker；正式環境改用環境變數 `ConnectionStrings__Default`。
+
+#### 設定 SerpApi 金鑰（選用）
+
+金鑰放在 user-secrets，不會進入 repo：
 
 ```bash
-dotnet test
+cd backend
+dotnet user-secrets set "SerpApi:ApiKey" "<你的金鑰>" --project src/ShopSight.Api
 ```
 
-前端設定 `NUXT_PUBLIC_API_MODE=http` 後，會把 `/api/**` 轉到 `SHOPSIGHT_API_URL`（預設 `http://localhost:5180`）。
+正式環境改用環境變數 `SerpApi__ApiKey`。
+
+### 2. 前端
+
+```bash
+cd frontend
+npm install
+NUXT_PUBLIC_API_MODE=http npm run dev -- --port 3123
+```
+
+打開 http://localhost:3123 ，右上角顯示「.NET API」。前端把 `/api/**` 轉到 `SHOPSIGHT_API_URL`（預設 `http://localhost:5180`）。
+
+不加 `NUXT_PUBLIC_API_MODE=http` 則是 Mock API 模式（右上角顯示「Mock API」），完全不需要後端，資料存在瀏覽器 sessionStorage，關閉分頁即還原。
+
+### 測試
+
+```bash
+cd backend && dotnet test
+cd frontend && npm test && npm run typecheck
+```
+
+後端 95 個測試（單元 76、整合 19），前端型別檢查與 Vitest 皆通過。
 
 ## 測試資料
 
-| 帳號 | 店家 | 資料 |
-|---|---|---|
-| 示範帳號 A | 巷口小館（台菜餐廳，臺北市大安區） | 11:30–21:00，週一公休，電話訂位，限時 90 分鐘，人均 300～600 元 |
-| 示範帳號 B | 木白食堂（日式定食，臺北市中正區） | 11:00–20:30，週三公休，線上訂位，不限時，人均 600～1,000 元 |
+| 店家 | 類型 | 資料 | 健檢回答來源 |
+|---|---|---|---|
+| 巷口小館（**示範・假資料**） | 種子資料（migration） | 台菜餐廳，臺北市大安區；11:30–21:00，週一公休，電話訂位，限時 90 分鐘，人均 300～600 元 | 固定模擬回答，不呼叫 SerpApi、不受 10 分鐘限制 |
+| 巷子龍家常菜（真實店家） | 透過 API 建立 | 湘菜，臺北市大安區四維路 25 號；11:30–21:00，週二公休，電話訂位，不限時，人均 300～600 元 | SerpApi（真實 AI 回答） |
 
-競品（青禾餐館、好日子廚房、午後小館）、文章（小胖吃台北、週末吃什麼、PTT、Dcard 等）都是虛構的，網址使用 `example.com`。
+- 巷口小館與模擬回答中的競品（青禾餐館、好日子廚房、午後小館）、文章（小胖吃台北、週末吃什麼）都是虛構的，網址使用 `example.com`。
+- 巷子龍家常菜的店名、地址、電話、公休日來自公開資訊；營業時間（實際有午休）與價位是整理後的近似值，**未向店家確認**。
+- 還原示範店（刪除健檢紀錄、店家資料回到預設值）：
+
+```bash
+backend/scripts/reset-demo.sh
+```
+
+## API
+
+| API | 說明 | 錯誤回應 |
+|---|---|---|
+| `GET /api/shops` | 店家清單，`isDemo` 標示示範店 | — |
+| `POST /api/shops` | 建立店家 | 422 |
+| `GET /api/shops/{id}` | 查詢店家 | 404 |
+| `PUT /api/shops/{id}` | 更新店家 | 404、422 |
+| `POST /api/shops/{id}/health-checks` | 執行健檢。body 可選 `{ "fixedFields": [...] }`，**只對示範店有效**，模擬「這些項目已修正」 | 404、429、503 |
+| `GET /api/shops/{id}/health-checks` | 歷次健檢，新的在前 | 404 |
+| `GET /api/shops/{id}/health-checks/latest` | 最新一次健檢 | 404 |
+
+錯誤一律回傳 ProblemDetails（`application/problem+json`），欄位驗證錯誤會帶 `field`，不包含 stack trace。
+
+| 狀態碼 | 情境 | `detail` |
+|---|---|---|
+| 422 | 欄位格式錯誤 | 例：「請填寫店名」，`field: "name"` |
+| 429 | 同一家店 10 分鐘內重複健檢 | 「同一家店 10 分鐘內只能健檢一次，請稍後再試」 |
+| 503 | 所有 AI 平台都取不到回答 | 「目前無法取得 AI 回答，請稍後再試」 |
+
+## 驗收步驟
+
+以下使用 .NET API 模式，「實際結果」為 2026-12-22 本機實測。
+
+### 正常情境：健檢 → 修正 → 重新健檢（示範店，不花 SerpApi 額度）
+
+| # | 操作 | 預期結果 | 實際結果 |
+|---|---|---|---|
+| 0 | 執行 `backend/scripts/reset-demo.sh` | 示範店沒有健檢紀錄 | `Demo shop reset.` |
+| 1 | 首頁選「巷口小館（示範・假資料）」 | 進入第一次使用引導 | ✅ |
+| 2 | 「店家資料」確認資料後按「儲存並開始健檢」（`PUT /api/shops/{id}` → `POST .../health-checks`） | 200；能見度 25%、講對率 55%；有高嚴重度錯誤「週一有開」（其實週一公休） | ✅ 25% / 55%，`closedDays` 錯誤嚴重度 `high` |
+| 3 | 看「逐題看回答」與「來源分析」 | 每題 4 個 AI 的回答；錯誤回答引用「小胖吃台北」等來源 | ✅ |
+| 4 | 「修正清單」勾選前 4 項，按「改好了，重新健檢」（body 帶 `fixedFields`） | 能見度、講對率上升；趨勢圖出現兩個點 | ✅ 能見度 100%、講對率 60% |
+| 5 | 全部勾選後再重新健檢 | 能見度 100%、講對率 100% | ✅ |
+
+### 正常情境：真實店家（會花 SerpApi 額度）
+
+| # | 操作 | 預期結果 | 實際結果 |
+|---|---|---|---|
+| 1 | 選「巷子龍家常菜」，看已存的健檢結果 | 3 個 AI（Gemini、AI Overviews、AI Mode）共 21 則真實回答；ChatGPT 顯示「—」 | ✅ 能見度 33%、講對率 80%；能見度排名中湘八老 50%，高於巷子龍 33% |
+| 2 | 按「重新健檢」 | 約 2～4 分鐘、約 22 次 SerpApi 查詢（21 題次＋1 次 Google 地圖） | ✅ 3 分 28 秒，200；伺服器日誌中 `api_key` 出現 0 次 |
+
+### 異常情境
+
+| # | 類型 | 操作 | 預期結果 | 實際結果 |
+|---|---|---|---|---|
+| 1 | 格式錯誤 | 「店家資料」清空店名、用餐時間選「限時」並填 `10`，按「只儲存」 | 422；店名下顯示「請填寫店名」；其他已填欄位保留；**資料庫不變** | ✅ `{"status":422,"detail":"請填寫店名","field":"name"}`；再查詢店名仍為「巷口小館」、限時仍為 90 |
+| 2 | 錯誤回復 | 補上店名、限時改為 `90` 後再儲存 | 出現「已儲存」與「重新健檢」按鈕 | ✅ |
+| 3 | 重複操作 | 真實店家 10 分鐘內健檢兩次 | 第二次 429，不呼叫 SerpApi | ✅ 整合測試 `RunHealthCheck_TwiceWithinCooldown_Returns429` |
+| 4 | 資源不存在 | 對不存在的店家 id 健檢 | 404 | ✅ |
+| 5 | 外部服務失敗 | SerpApi 全部失敗（金鑰錯誤、逾時） | 503，**不改用假資料**，也不存空的健檢；部分平台失敗時只用成功的平台計算 | ✅ 單元測試 `AskAsync_WhenEveryPlatformFails_Throws`、`AskAsync_SkipsPlatformsThatFail` |
 
 ## 哪些是真的、哪些是模擬的
 
 | 項目 | 狀態 |
 |---|---|
-| 店家資料的編輯與欄位驗證 | 可用（前端驗證） |
-| 依店家資料產生 7 題 | 可用 |
-| 健檢報告、來源分析、修正清單的畫面與計算 | 可用 |
-| 修正清單打勾、重新健檢、趨勢 | 可用 |
-| AI 的回答與引用文章 | **模擬**：Mock API 依題型產生固定回答；打勾的修正項目在下次健檢會視為已修正，用來展示「修正 → 重新健檢」的循環 |
-| 示範帳號登入、資料隔離 | **模擬**：Mock API 依帳號隔離資料 |
-| 資料儲存 | **模擬**：瀏覽器 sessionStorage |
-| 後端 API | 開發中（見下方「後端範圍」） |
+| 店家資料的建立、查詢、更新與驗證（後端 Domain） | 可用 |
+| 依店家資料產生 7 題、核對 6 項資訊、計算指標 | 可用 |
+| 真實店家的 AI 回答、引用來源 | 可用：SerpApi 的 Gemini、AI Overviews、AI Mode |
+| 競品 | 可用：Google 地圖同區同類型店家，比對回答中有沒有提到 |
+| 健檢紀錄、歷史、趨勢 | 可用：PostgreSQL |
+| 示範店的 AI 回答 | **模擬**：固定回答；`fixedFields` 列出的項目視為已修正，用來展示「修正 → 重新健檢」 |
+| ChatGPT | **未實測**：SerpApi 免費方案不支援 |
+| 修正清單的打勾狀態 | **只存在瀏覽器**（sessionStorage） |
+| 帳號與權限 | **未實作**，見「資安」第 5 項 |
 
-## 驗收步驟
+## 已知限制
 
-### 正常情境：健檢 → 修正 → 重新健檢
-
-1. 選「示範帳號 A」進入，點「開始健檢」。
-2. **預期與實際**：約 2 秒後出現報告。能見度 25%、能見度排名 #4／4 家、講對率 55%，標題為「有 2 項錯誤會讓客人白跑，先修這幾項」。
-3. 切到「逐題看回答」，點「週一有開嗎、幾點關」。
-4. **預期與實際**：ChatGPT、AI Overviews 講錯「週一有開」，其實是「週一公休」，嚴重度高；引用來源是部落客「小胖吃台北」，標示「寫錯了」。
-5. 點左側「修正清單」，把前 4 項打勾，點「改好了，重新健檢」。
-6. **預期與實際**：能見度 100%（比上次 +75%）、能見度排名 #1、講對率 60%（比上次 +5%）；能見度趨勢出現兩個點。
-
-### 異常情境：錯誤的店家資料與回復
-
-1. 點左側「店家資料」，清空店名，用餐時間選「限時」並填 `10`。
-2. 點「只儲存」。
-3. **預期與實際**：表單擋下，店名顯示「請填寫店名」，限時顯示「限時請填 30～480 分鐘的整數；不限時請選「不限時」」；已填的其他欄位保留。
-4. 補上店名、限時改為 `90` 後再儲存，出現「已儲存」提示與「重新健檢」按鈕。
+- **規則抽取會誤判**：營業時間、價位、訂位方式用正規表示式從回答抽出。已知誤判：
+  - 午休時段無法表達，「營業到 14:00」會被判成關門時間錯誤。
+  - 否定詞清單不完整，例如「不走 Google 地圖線上訂位」會被判成「有線上訂位」。
+  - 回答同時提到多種價位時（例如宴席價），可能抓到不對的那個。
+- **來源分組是推論**：「寫錯你的來源」是指 AI 在講錯的回答裡引用了這頁，沒有讀取網頁內容確認。
+- **競品只限同類型**：「臨時找還有開的店」這類題目，AI 推薦的店常常不在同類型名單中。
+- **同一題每次回答可能不同**：AI 回答不穩定，單次健檢不代表長期狀況。
 
 ## 資安
 
 | # | 風險 | 防護 | 驗證方式 | 結果 |
 |---|---|---|---|---|
-| 1 | **XSS**：AI 回答、引用文章是外部內容 | 一律以文字插值顯示，不使用 `v-html`；外部連結以 `rel="noopener noreferrer"` 開新分頁 | `grep -rn "v-html" frontend/app` | 沒有使用 `v-html`；3 個外部連結都有 `noopener` |
-| 2 | **點擊劫持等** | 回應加上 `X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy` | `curl -D - -o /dev/null http://localhost:3123/` | 三個標頭都有：`x-frame-options: DENY`、`x-content-type-options: nosniff`、`referrer-policy: strict-origin-when-cross-origin` |
-| 3 | **越權存取** | 授權由後端判斷：每支 API 從 session 取得登入者，查詢一律帶上擁有者條件；不是自己的資料回 404 | 整合測試：A 登入後讀取 B 的資料 | 【後端實作後填寫】 |
-| 4 | **輸入驗證、SQL Injection** | 後端 Domain 驗證每個欄位，前端驗證只為了即時提示；資料庫只用 EF Core 參數化查詢 | 整合測試：送出格式錯誤的資料 | 【後端實作後填寫】 |
-| 5 | **金鑰外洩** | 金鑰放 user-secrets 或環境變數，不寫進程式碼；日誌不印出含金鑰的網址；`.env` 列入 `.gitignore` | 檢查設定檔與日誌 | 【後端實作後填寫】 |
-| 6 | **付費 API 被濫用** | 同一家店 10 分鐘內不能重複健檢，回 429 | 整合測試：連續健檢兩次 | 【後端實作後填寫】 |
+| 1 | **金鑰外洩** | SerpApi 金鑰放 user-secrets（正式環境用環境變數），不寫進程式碼與 repo；SerpApi 的 HttpClient 移除請求日誌（`RemoveAllLoggers`），避免含 `api_key` 的網址寫進日誌；`.env` 列入 `.gitignore` | 真實健檢後搜尋伺服器日誌；搜尋 repo | 日誌中 `api_key` 出現 0 次；repo 中沒有金鑰 |
+| 2 | **付費 API 被濫用** | 同一家店 10 分鐘內只能健檢一次，回 429，不呼叫 SerpApi | 整合測試連續健檢兩次 | ✅ 第二次回 429 |
+| 3 | **輸入驗證、SQL Injection** | Domain 驗證每個欄位（長度、格式、範圍、列舉值），失敗回 422 且不寫入；資料庫只用 EF Core 參數化查詢，沒有字串拼接 SQL | 整合測試送出錯誤資料；手動 `PUT` 空白店名 | ✅ 422，資料庫不變 |
+| 4 | **XSS**：AI 回答、引用網址都是外部內容 | 一律文字插值顯示，不使用 `v-html`；後端只保留 `http(s)` 開頭的引用網址；外部連結加 `rel="noopener noreferrer"` | `grep -rn "v-html" frontend/app`；單元測試餵入 `javascript:alert(1)` | ✅ 沒有 `v-html`；`javascript:` 連結被過濾；3 個外部連結都有 `noopener` |
+| 5 | **越權存取** | **MVP 未實作帳號，此項目前不適用**：任何人都能修改任何店家。下一步：加入登入，每支 API 從 session 取得使用者、查詢帶擁有者條件，不是自己的資料回 404（前端隱藏按鈕不能取代後端授權） | — | 已知限制 |
+| 6 | **錯誤回應洩漏內部資訊** | 統一 ProblemDetails，只回欄位與中文訊息；非 Development 環境不開放 OpenAPI | 整合測試 `ApiBasicsTests` | ✅ 回應不含 stack trace；`/openapi/v1.json` 回 404 |
+| 7 | **點擊劫持等** | 前端回應加上 `X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy` | `curl -I http://localhost:3123/` | ✅ 三個標頭都有 |
 
 ## 架構
 
 ```
-frontend/                     Nuxt 4（Vue 3）＋ Pinia，ssr: false
-  app/api/                    API 介面；mock/（Mock API）與 http.ts（呼叫 .NET）二擇一
-  app/pages/                  健檢報告、來源分析、修正清單、店家資料
-  app/components/             報告、排名、趨勢圖、表單等元件
-  app/stores/                 session、店家、健檢、修正清單
-  app/utils/health.ts         報告的指標計算（Mock 階段由前端計算）
-  shared/                     型別與前端驗證規則（地區清單、時間、欄位驗證）
-  tests/                      Vitest 單元測試
-backend/                      .NET 10
-  src/ShopSight.Api           API、Swagger、錯誤回應
-  src/ShopSight.Application   use case 與對外介面
-  src/ShopSight.Domain        店家、健檢、核對規則（DDD）
-  src/ShopSight.Infrastructure  EF Core、PostgreSQL、AI 回答來源
-  tests/ShopSight.UnitTests   NUnit 單元測試
-  tests/ShopSight.IntegrationTests  NUnit 整合測試
+backend/                          .NET 10
+  src/ShopSight.Api               Controller、ProblemDetails、Swagger
+  src/ShopSight.Application       use case（ShopService、HealthCheckService）、對外介面
+  src/ShopSight.Domain            店家、健檢、核對規則、競品比對（DDD，無外部相依）
+  src/ShopSight.Infrastructure    EF Core、PostgreSQL、SerpApi、示範店模擬回答
+  tests/ShopSight.UnitTests       NUnit 單元測試（SerpApi 以 stub 取代）
+  tests/ShopSight.IntegrationTests  NUnit 整合測試（Testcontainers 啟動 PostgreSQL）
+  scripts/reset-demo.sh           還原示範店
+frontend/                         Nuxt 4（Vue 3）＋ Pinia，ssr: false
+  app/api/                        mock/（Mock API）與 http.ts（呼叫 .NET）二擇一
+  app/pages/                      健檢報告、來源分析、修正清單、店家資料
+  app/components/                 報告、推薦矩陣、排名、趨勢圖、表單
+  app/utils/health.ts             報告的指標計算（兩種模式共用）
+  shared/                         型別與前端驗證規則
 docs/
-  02_調查資料.md               公開資料與來源
-  03_實測紀錄.md               AI 推薦餐廳的實測結果
-  04_競品分析.md               hogiah、BrightLocal 等競品比較
-  adr/                        決策紀錄
-  簡報/                       產品提案 PDF 與原始 HTML
+  02_調查資料.md                   公開資料與來源
+  03_實測紀錄.md                   AI 推薦餐廳的實測結果
+  04_競品分析.md                   hogiah、BrightLocal 等競品比較
+  05_AI使用與資安紀錄.md            AI 協作紀錄與資安驗證
+  adr/                            決策紀錄
+  簡報/                           產品提案 PDF 與原始 HTML
 ```
 
-切換 Mock 與 .NET：`app/api/index.ts` 依 `runtimeConfig.public.apiMode` 選擇 `mock` 或 `http`，頁面與 store 不需要修改。
+### 資料模型
 
-## 後端範圍
+| 資料表 | 欄位 | 說明 |
+|---|---|---|
+| `shops` | Id、Name、Category、City、District、Address、Telephone、OpenTime、CloseTime、ClosedDays（int[]）、Reservation、TimeLimitMinutes、PriceRange | 店家資料，即核對時的「正確答案」 |
+| `health_checks` | Id、ShopId（FK，刪除店家時一併刪除）、CreatedAt、VisibilityRate、AccuracyRate、Results（jsonb） | 一次健檢；`(ShopId, CreatedAt)` 建索引，查最新一次與冷卻時間 |
 
-本次後端只做一條核心業務流程：**建立店家資料 → 健檢 → 查詢結果**。
+`Results` 是每題 × 每個平台的結果：問題、回答原文、有沒有提到店家、提到的競品、引用來源、錯誤清單（欄位、AI 說的、正確答案、嚴重度）。健檢結果建立後不會修改，用 jsonb 整包存放，不拆成多張表。
 
-| API | 說明 |
-|---|---|
-| `POST /api/session`、`GET /api/session` | 示範帳號登入 |
-| `GET /api/shop`、`PUT /api/shop` | 查詢、更新自己的店家資料 |
-| `POST /api/health-checks` | 執行健檢（AI 回答先用固定的模擬資料） |
-| `GET /api/health-checks/latest` | 查詢最新一次健檢 |
+### 回答來源的切換
 
-## 尚未完成與下一步
+- `IAnswerProvider`：真實店家使用。有設定金鑰時是 `SerpApiAnswerProvider`，沒有時是 `FakeAnswerProvider`。
+- `IDemoAnswerProvider`：示範店使用，永遠是 `FakeAnswerProvider`，可帶入已修正的欄位。
+- `HealthCheckService` 依店家是否為示範店選擇來源，真實店家才套用 10 分鐘限制。
 
-- 後端核心流程與整合測試；前端改接 .NET API
-- 修正清單打勾、歷史紀錄、來源分析的 API
-- 用 SerpApi 取得真實 AI 回答，用 Gemini 從回答抽出店家資訊
+## 下一步
+
+- 帳號與權限（越權存取防護）
+- 改用 LLM 從回答抽取店家資訊，降低規則誤判；支援午休時段
+- 修正清單的打勾狀態存到後端
 - 定期自動監測（每次健檢約 NT$15，先驗證店家願意付費）
-- 跨分店比較
