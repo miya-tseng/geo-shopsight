@@ -40,19 +40,20 @@ public static class DependencyInjection
 
     private static void AddAnswerProvider(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton(new DemoShops([DemoData.ShopId]));
-        services.AddSingleton<FakeAnswerProvider>();
-        services.AddSingleton<IDemoAnswerProvider>(provider => provider.GetRequiredService<FakeAnswerProvider>());
+        var demoShops = new DemoShops([DemoData.ShopId]);
+        services.AddSingleton(demoShops);
 
         var apiKey = configuration["SerpApi:ApiKey"];
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            services.AddSingleton<IAnswerProvider>(provider => provider.GetRequiredService<FakeAnswerProvider>());
+            services.AddSingleton<IAnswerProvider, FakeAnswerProvider>();
             return;
         }
 
         services.AddHttpClient(SerpApiClientName, client => client.Timeout = TimeSpan.FromSeconds(90)).RemoveAllLoggers();
-        services.AddTransient<IAnswerProvider>(provider =>
-            new SerpApiAnswerProvider(provider.GetRequiredService<IHttpClientFactory>().CreateClient(SerpApiClientName), apiKey));
+        services.AddTransient<IAnswerProvider>(provider => new DemoAwareAnswerProvider(
+            new SerpApiAnswerProvider(provider.GetRequiredService<IHttpClientFactory>().CreateClient(SerpApiClientName), apiKey),
+            new FakeAnswerProvider(),
+            demoShops));
     }
 }

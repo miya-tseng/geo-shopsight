@@ -222,13 +222,6 @@ function doneTasks(): Record<string, string[]> {
   return readStorage<Record<string, string[]>>(DONE_TASKS_KEY, {})
 }
 
-function fixedFieldsOf(taskIds: string[]): string[] {
-  const fields = taskIds.map((id) => id.split(':')[0])
-  return Object.entries(FIELDS)
-    .filter(([, field]) => fields.includes(field))
-    .map(([backendField]) => backendField)
-}
-
 export const httpApi: ShopSightApi = {
   getSession,
 
@@ -248,9 +241,7 @@ export const httpApi: ShopSightApi = {
 
   runHealthCheck: async () => {
     const shop = await getShop()
-    const latest = await getLatestHealthCheck()
-    const fixedFields = latest ? fixedFieldsOf(doneTasks()[latest.id] ?? []) : []
-    return toHealthCheck(await call<BackendHealthCheck>(`/api/shops/${shop.id}/health-checks`, { method: 'POST', body: { fixedFields } }), shop)
+    return toHealthCheck(await call<BackendHealthCheck>(`/api/shops/${shop.id}/health-checks`, { method: 'POST' }), shop)
   },
 
   getLatestHealthCheck,

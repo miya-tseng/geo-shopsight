@@ -3,12 +3,11 @@ import { PLATFORMS } from '#shared/rules/labels'
 import { validateShopInput } from '#shared/rules/validation'
 import { rate, summarize, taskKey, toTasks } from '~/utils/health'
 import { ApiError, type ShopSightApi } from '../types'
-import { ACCURATE_PLATFORMS, CITED_SOURCES, COMPETITORS, DEMO_OWNERS, REAL_SHOP_ID, SHOPS, mockQuestions, mockSources } from './data'
-import realHealthCheck from './realHealthCheck.json'
+import { ACCURATE_PLATFORMS, CITED_SOURCES, COMPETITORS, DEMO_OWNERS, SHOPS, mockQuestions, mockSources } from './data'
 
 const LATENCY_MS = 300
 const HEALTH_CHECK_LATENCY_MS = 2000
-const STORAGE_KEY = 'shopsight-mock-v14'
+const STORAGE_KEY = 'shopsight-mock-v15'
 
 interface MockState {
   ownerId: string | null
@@ -128,7 +127,7 @@ export const mockApi: ShopSightApi = {
   runHealthCheck: async () => {
     const ownerId = requireOwner()
     const shop = ownShop()
-    const results = shop.id === REAL_SHOP_ID ? (copy(realHealthCheck.results) as CheckResult[]) : runQuestions(shop)
+    const results = runQuestions(shop)
     const healthCheck: HealthCheck = {
       id: `health-${crypto.randomUUID()}`,
       shopName: shop.name,

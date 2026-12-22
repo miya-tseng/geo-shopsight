@@ -104,13 +104,13 @@ cd backend && dotnet test
 cd frontend && npm test && npm run typecheck
 ```
 
-後端 95 個測試（單元 76、整合 19），前端型別檢查與 Vitest 皆通過。
+後端 91 個測試（單元 75、整合 16），前端型別檢查與 Vitest 皆通過。
 
 ## 測試資料
 
 | 店家 | 類型 | 資料 | 健檢回答來源 |
 |---|---|---|---|
-| 巷口小館（**示範・假資料**） | 種子資料（migration） | 台菜餐廳，臺北市大安區；11:30–21:00，週一公休，電話訂位，限時 90 分鐘，人均 300～600 元 | 固定模擬回答，不呼叫 SerpApi、不受 10 分鐘限制 |
+| 巷口小館（**示範・假資料**） | 種子資料（migration） | 台菜餐廳，臺北市大安區；11:30–21:00，週一公休，電話訂位，限時 90 分鐘，人均 300～600 元 | 固定模擬回答，不呼叫 SerpApi、不花額度 |
 | 巷子龍家常菜（真實店家） | 透過 API 建立 | 湘菜，臺北市大安區四維路 25 號；11:30–21:00，週二公休，電話訂位，不限時，人均 300～600 元 | SerpApi（真實 AI 回答） |
 
 - 巷口小館與模擬回答中的競品（青禾餐館、好日子廚房、午後小館）、文章（小胖吃台北、週末吃什麼）都是虛構的，網址使用 `example.com`。
@@ -129,7 +129,7 @@ backend/scripts/reset-demo.sh
 | `POST /api/shops` | 建立店家 | 422 |
 | `GET /api/shops/{id}` | 查詢店家 | 404 |
 | `PUT /api/shops/{id}` | 更新店家 | 404、422 |
-| `POST /api/shops/{id}/health-checks` | 執行健檢。body 可選 `{ "fixedFields": [...] }`，**只對示範店有效**，模擬「這些項目已修正」 | 404、429、503 |
+| `POST /api/shops/{id}/health-checks` | 執行健檢 | 404、429、503 |
 | `GET /api/shops/{id}/health-checks` | 歷次健檢，新的在前 | 404 |
 | `GET /api/shops/{id}/health-checks/latest` | 最新一次健檢 | 404 |
 
@@ -145,7 +145,7 @@ backend/scripts/reset-demo.sh
 
 以下使用 .NET API 模式，「實際結果」為 2026-12-22 本機實測。
 
-### 正常情境：健檢 → 修正 → 重新健檢（示範店，不花 SerpApi 額度）
+### 正常情境：填資料 → 健檢 → 看報告 → 修正清單（示範店，不花 SerpApi 額度）
 
 | # | 操作 | 預期結果 | 實際結果 |
 |---|---|---|---|
@@ -153,8 +153,8 @@ backend/scripts/reset-demo.sh
 | 1 | 首頁選「巷口小館（示範・假資料）」 | 進入第一次使用引導 | ✅ |
 | 2 | 「店家資料」確認資料後按「儲存並開始健檢」（`PUT /api/shops/{id}` → `POST .../health-checks`） | 200；能見度 25%、講對率 55%；有高嚴重度錯誤「週一有開」（其實週一公休） | ✅ 25% / 55%，`closedDays` 錯誤嚴重度 `high` |
 | 3 | 看「逐題看回答」與「來源分析」 | 每題 4 個 AI 的回答；錯誤回答引用「小胖吃台北」等來源 | ✅ |
-| 4 | 「修正清單」勾選前 4 項，按「改好了，重新健檢」（body 帶 `fixedFields`） | 能見度、講對率上升；趨勢圖出現兩個點 | ✅ 能見度 100%、講對率 60% |
-| 5 | 全部勾選後再重新健檢 | 能見度 100%、講對率 100% | ✅ |
+| 4 | 「修正清單」 | 依嚴重度排序，高嚴重度（公休日、歇業）在前；每項列出要改的文章；可打勾標記完成 | ✅ |
+| 5 | `GET /api/shops/{id}/health-checks/latest` | 與第 2 步是同一筆 | ✅ |
 
 ### 正常情境：真實店家（會花 SerpApi 額度）
 
@@ -169,7 +169,7 @@ backend/scripts/reset-demo.sh
 |---|---|---|---|---|
 | 1 | 格式錯誤 | 「店家資料」清空店名、用餐時間選「限時」並填 `10`，按「只儲存」 | 422；店名下顯示「請填寫店名」；其他已填欄位保留；**資料庫不變** | ✅ `{"status":422,"detail":"請填寫店名","field":"name"}`；再查詢店名仍為「巷口小館」、限時仍為 90 |
 | 2 | 錯誤回復 | 補上店名、限時改為 `90` 後再儲存 | 出現「已儲存」與「重新健檢」按鈕 | ✅ |
-| 3 | 重複操作 | 真實店家 10 分鐘內健檢兩次 | 第二次 429，不呼叫 SerpApi | ✅ 整合測試 `RunHealthCheck_TwiceWithinCooldown_Returns429` |
+| 3 | 重複操作 | 健檢後 10 分鐘內，在「修正清單」按「改好了，重新健檢」 | 429「同一家店 10 分鐘內只能健檢一次，請稍後再試」，不呼叫 SerpApi | ✅ 示範店實測回 429；整合測試 `RunHealthCheck_TwiceWithinCooldown_Returns429` |
 | 4 | 資源不存在 | 對不存在的店家 id 健檢 | 404 | ✅ |
 | 5 | 外部服務失敗 | SerpApi 全部失敗（金鑰錯誤、逾時） | 503，**不改用假資料**，也不存空的健檢；部分平台失敗時只用成功的平台計算 | ✅ 單元測試 `AskAsync_WhenEveryPlatformFails_Throws`、`AskAsync_SkipsPlatformsThatFail` |
 
@@ -182,7 +182,7 @@ backend/scripts/reset-demo.sh
 | 真實店家的 AI 回答、引用來源 | 可用：SerpApi 的 Gemini、AI Overviews、AI Mode |
 | 競品 | 可用：Google 地圖同區同類型店家，比對回答中有沒有提到 |
 | 健檢紀錄、歷史、趨勢 | 可用：PostgreSQL |
-| 示範店的 AI 回答 | **模擬**：固定回答；`fixedFields` 列出的項目視為已修正，用來展示「修正 → 重新健檢」 |
+| 示範店的 AI 回答 | **模擬**：固定回答，每次結果相同；「修正 → 重新健檢 → 分數上升」的循環只在 Mock 模式模擬 |
 | ChatGPT | **未實測**：SerpApi 免費方案不支援 |
 | 修正清單的打勾狀態 | **只存在瀏覽器**（sessionStorage） |
 | 帳號與權限 | **未實作**，見「資安」第 5 項 |
@@ -246,9 +246,12 @@ docs/
 
 ### 回答來源的切換
 
-- `IAnswerProvider`：真實店家使用。有設定金鑰時是 `SerpApiAnswerProvider`，沒有時是 `FakeAnswerProvider`。
-- `IDemoAnswerProvider`：示範店使用，永遠是 `FakeAnswerProvider`，可帶入已修正的欄位。
-- `HealthCheckService` 依店家是否為示範店選擇來源，真實店家才套用 10 分鐘限制。
+Application 只依賴 `IAnswerProvider`，不知道示範店的存在；由 Infrastructure 決定實作：
+
+- 沒有設定金鑰：`FakeAnswerProvider`
+- 有設定金鑰：`DemoAwareAnswerProvider`，示範店交給 `FakeAnswerProvider`，其他店家交給 `SerpApiAnswerProvider`
+
+10 分鐘限制對所有店家都一樣。
 
 ## 下一步
 

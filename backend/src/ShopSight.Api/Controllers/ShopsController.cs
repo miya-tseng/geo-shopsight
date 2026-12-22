@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using ShopSight.Application.HealthChecks;
 using ShopSight.Application.Shops;
 using ShopSight.Domain.Shops;
@@ -11,10 +10,16 @@ namespace ShopSight.Api.Controllers;
 public class ShopsController(ShopService shops, HealthCheckService healthChecks) : ControllerBase
 {
     [HttpGet]
-    public Task<IReadOnlyList<ShopResponse>> List() => shops.ListAsync();
+    public Task<IReadOnlyList<ShopResponse>> List()
+    {
+        return shops.ListAsync();
+    }
 
     [HttpPost]
-    public Task<ShopResponse> Create(ShopDetails details) => shops.CreateAsync(details);
+    public Task<ShopResponse> Create(ShopDetails details)
+    {
+        return shops.CreateAsync(details);
+    }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ShopResponse>> Get(Guid id)
@@ -53,11 +58,9 @@ public class ShopsController(ShopService shops, HealthCheckService healthChecks)
     }
 
     [HttpPost("{id:guid}/health-checks")]
-    public async Task<ActionResult<HealthCheckResponse>> RunHealthCheck(
-        Guid id,
-        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] RunHealthCheckRequest? request)
+    public async Task<ActionResult<HealthCheckResponse>> RunHealthCheck(Guid id)
     {
-        var healthCheck = await healthChecks.RunAsync(id, request?.FixedFields ?? []);
+        var healthCheck = await healthChecks.RunAsync(id);
         if (healthCheck is null)
         {
             return NotFound();

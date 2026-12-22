@@ -5,7 +5,6 @@ import { WEEKDAY_LABELS, formatHours, formatWeekdays } from '#shared/rules/time'
 export const DEMO_OWNERS: DemoOwner[] = [
   { id: 'owner-a', label: '巷口小館 老闆（示範帳號 A）' },
   { id: 'owner-b', label: '木白食堂 老闆（示範帳號 B）' },
-  { id: 'owner-c', label: '巷子龍家常菜 老闆（真實資料，SerpApi 2026-12-22）' },
 ]
 
 export const SHOPS: Shop[] = [
@@ -41,25 +40,7 @@ export const SHOPS: Shop[] = [
     timeLimitMinutes: null,
     priceRange: '600_1000',
   },
-  {
-    id: 'shop-c',
-    ownerId: 'owner-c',
-    name: '巷子龍家常菜',
-    category: '湘菜',
-    city: '臺北市',
-    district: '大安區',
-    address: '四維路 25 號',
-    telephone: '02-2325-4566',
-    openTime: '11:30',
-    closeTime: '21:00',
-    closedDays: [2],
-    reservation: 'phone',
-    timeLimitMinutes: null,
-    priceRange: '300_600',
-  },
 ]
-
-export const REAL_SHOP_ID = 'shop-c'
 
 export const RIVAL = '青禾餐館'
 
