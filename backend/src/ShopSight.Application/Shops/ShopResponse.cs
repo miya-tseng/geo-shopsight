@@ -31,7 +31,9 @@ public class ShopResponse
 
     public string PriceRange { get; init; } = string.Empty;
 
-    public static ShopResponse From(Shop shop) => new()
+    public bool IsDemo { get; init; }
+
+    public static ShopResponse From(Shop shop, bool isDemo) => new()
     {
         Id = shop.Id,
         Name = shop.Name,
@@ -46,5 +48,6 @@ public class ShopResponse
         Reservation = shop.Reservation,
         TimeLimitMinutes = shop.TimeLimitMinutes,
         PriceRange = shop.PriceRange,
+        IsDemo = isDemo,
     };
 }

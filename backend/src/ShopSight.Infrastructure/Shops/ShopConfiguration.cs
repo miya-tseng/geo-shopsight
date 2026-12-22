@@ -23,7 +23,7 @@ public class ShopConfiguration : IEntityTypeConfiguration<Shop>
         builder.HasData(
             new
             {
-                Id = DemoData.ShopA,
+                Id = DemoData.ShopId,
                 Name = "巷口小館",
                 Category = "台菜餐廳",
                 City = "臺北市",
@@ -36,22 +36,6 @@ public class ShopConfiguration : IEntityTypeConfiguration<Shop>
                 Reservation = "phone",
                 TimeLimitMinutes = (int?)90,
                 PriceRange = "300_600",
-            },
-            new
-            {
-                Id = DemoData.ShopB,
-                Name = "木白食堂",
-                Category = "日式定食",
-                City = "臺北市",
-                District = "中正區",
-                Address = "汀州路三段 30 號",
-                Telephone = "02-0000-0002",
-                OpenTime = new TimeOnly(11, 0),
-                CloseTime = new TimeOnly(20, 30),
-                ClosedDays = new[] { DayOfWeek.Wednesday },
-                Reservation = "online",
-                TimeLimitMinutes = (int?)null,
-                PriceRange = "600_1000",
             });
     }
 }

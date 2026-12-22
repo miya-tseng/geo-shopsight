@@ -1,20 +1,21 @@
+using ShopSight.Application.HealthChecks;
 using ShopSight.Domain.Shops;
 
 namespace ShopSight.Application.Shops;
 
-public class ShopService(IShopRepository shops)
+public class ShopService(IShopRepository shops, DemoShops demoShops)
 {
     public async Task<ShopResponse> CreateAsync(ShopDetails details)
     {
         var shop = Shop.Create(details);
         await shops.AddAsync(shop);
-        return ShopResponse.From(shop);
+        return ToResponse(shop);
     }
 
     public async Task<IReadOnlyList<ShopResponse>> ListAsync()
     {
         var all = await shops.ListAsync();
-        return all.Select(ShopResponse.From).ToList();
+        return all.Select(ToResponse).ToList();
     }
 
     public async Task<ShopResponse?> UpdateAsync(Guid id, ShopDetails details)
@@ -27,12 +28,14 @@ public class ShopService(IShopRepository shops)
 
         shop.Update(details);
         await shops.UpdateAsync(shop);
-        return ShopResponse.From(shop);
+        return ToResponse(shop);
     }
 
     public async Task<ShopResponse?> GetAsync(Guid id)
     {
         var shop = await shops.FindAsync(id);
-        return shop is null ? null : ShopResponse.From(shop);
+        return shop is null ? null : ToResponse(shop);
     }
+
+    private ShopResponse ToResponse(Shop shop) => ShopResponse.From(shop, demoShops.Contains(shop.Id));
 }

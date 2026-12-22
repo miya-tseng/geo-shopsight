@@ -50,7 +50,7 @@ public class ShopApiTests
 
         var created = await client.CreateShopAsync(ApiClient.ValidShop with { Name = name });
         var shop = await client.GetFromJsonAsync<ShopResponse>($"/api/shops/{created.Id}");
-        var seeded = await client.GetAsync($"/api/shops/{DemoData.ShopA}");
+        var seeded = await client.GetAsync($"/api/shops/{DemoData.ShopId}");
 
         Assert.Multiple(() =>
         {
@@ -103,12 +103,27 @@ public class ShopApiTests
     }
 
     [Test]
-    public async Task ListShops_IncludesSeededShops()
+    public async Task ListShops_IncludesDemoShop()
     {
         using var client = TestEnvironment.Factory.CreateClient();
 
         var shops = await client.GetFromJsonAsync<List<ShopResponse>>("/api/shops");
 
-        Assert.That(shops!.Select(shop => shop.Id), Does.Contain(DemoData.ShopA).And.Contain(DemoData.ShopB));
+        Assert.That(shops!.Select(shop => shop.Id), Does.Contain(DemoData.ShopId));
+    }
+
+    [Test]
+    public async Task ListShops_MarksOnlySeededShopsAsDemo()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+        var created = await client.CreateShopAsync(ApiClient.ValidShop);
+
+        var shops = await client.GetFromJsonAsync<List<ShopResponse>>("/api/shops");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shops!.Single(shop => shop.Id == DemoData.ShopId).IsDemo, Is.True);
+            Assert.That(shops!.Single(shop => shop.Id == created.Id).IsDemo, Is.False);
+        });
     }
 }

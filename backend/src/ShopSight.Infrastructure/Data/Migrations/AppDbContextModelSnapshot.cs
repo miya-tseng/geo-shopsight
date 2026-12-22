@@ -130,21 +130,6 @@ namespace ShopSight.Infrastructure.Data.Migrations
                             Reservation = "phone",
                             Telephone = "02-0000-0001",
                             TimeLimitMinutes = 90
-                        },
-                        new
-                        {
-                            Id = new Guid("3c2b9d7a-6e4f-4a1b-8c5d-1e9f0a2b3c44"),
-                            Address = "汀州路三段 30 號",
-                            Category = "日式定食",
-                            City = "臺北市",
-                            CloseTime = new TimeOnly(20, 30, 0),
-                            ClosedDays = new[] { 3 },
-                            District = "中正區",
-                            Name = "木白食堂",
-                            OpenTime = new TimeOnly(11, 0, 0),
-                            PriceRange = "600_1000",
-                            Reservation = "online",
-                            Telephone = "02-0000-0002"
                         });
                 });
 
