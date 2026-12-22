@@ -59,6 +59,8 @@
 
 ### 1. 後端
 
+先啟動 Docker（Docker Desktop 或 OrbStack），再執行：
+
 ```bash
 cd backend
 docker compose up -d
@@ -74,7 +76,9 @@ dotnet run --project src/ShopSight.Api --launch-profile http
 
 `appsettings.Development.json` 的資料庫帳密只用於本機 Docker；正式環境改用環境變數 `ConnectionStrings__Default`。
 
-#### 設定 SerpApi 金鑰（選用）
+#### 設定 SerpApi 金鑰（選用，驗收時可略過）
+
+> **沒有 SerpApi 金鑰也能完整驗收。**不設定時，所有店家都改用固定的模擬回答：健檢流程、報告、修正清單、欄位驗證、429 與 404 都能正常操作，也不會產生任何費用。只有要對真實店家取得 AI 的實際回答時才需要金鑰；本專案的真實健檢結果記錄在 `docs/03_實測紀錄.md`。
 
 金鑰放在 user-secrets，不會進入 repo：
 
@@ -100,8 +104,12 @@ NUXT_PUBLIC_API_MODE=http npm run dev -- --port 3123
 ### 測試
 
 ```bash
-cd backend && dotnet test
-cd frontend && npm test && npm run typecheck
+cd backend
+dotnet test
+
+cd ../frontend
+npm test
+npm run typecheck
 ```
 
 後端 91 個測試（單元 75、整合 16），前端型別檢查與 Vitest 皆通過。
@@ -111,7 +119,7 @@ cd frontend && npm test && npm run typecheck
 | 店家 | 類型 | 資料 | 健檢回答來源 |
 |---|---|---|---|
 | 巷口小館（**示範・假資料**） | 種子資料（migration） | 台菜餐廳，臺北市大安區；11:30–21:00，週一公休，電話訂位，限時 90 分鐘，人均 300～600 元 | 固定模擬回答，不呼叫 SerpApi、不花額度 |
-| 巷子龍家常菜（真實店家） | 透過 API 建立 | 湘菜，臺北市大安區四維路 25 號；11:30–21:00，週二公休，電話訂位，不限時，人均 300～600 元 | SerpApi（真實 AI 回答） |
+| 巷子龍家常菜（真實店家） | **需自行用 API 建立**（見下方） | 湘菜，臺北市大安區四維路 25 號；11:30–21:00，週二公休，電話訂位，不限時，人均 300～600 元 | 有設定 SerpApi 金鑰：真實 AI 回答；沒有設定：模擬回答 |
 
 - 巷口小館與模擬回答中的競品（青禾餐館、好日子廚房、午後小館）、文章（小胖吃台北、週末吃什麼）都是虛構的，網址使用 `example.com`。
 - 巷子龍家常菜的店名、地址、電話、公休日來自公開資訊；營業時間（實際有午休）與價位是整理後的近似值，**未向店家確認**。
@@ -120,6 +128,16 @@ cd frontend && npm test && npm run typecheck
 ```bash
 backend/scripts/reset-demo.sh
 ```
+
+建立真實店家（也可以在 Swagger 的 `POST /api/shops` 貼上同一段 JSON）：
+
+```bash
+curl -X POST http://localhost:5180/api/shops \
+  -H "Content-Type: application/json" \
+  -d '{"name":"巷子龍家常菜","category":"湘菜","city":"臺北市","district":"大安區","address":"四維路 25 號","telephone":"02-2325-4566","openTime":"11:30","closeTime":"21:00","closedDays":[2],"reservation":"phone","timeLimitMinutes":null,"priceRange":"300_600"}'
+```
+
+Mock API 模式另有兩個虛構的示範帳號：A「巷口小館」（台菜餐廳，大安區）、B「木白食堂」（日式定食，中正區）。
 
 ## API
 
@@ -156,12 +174,15 @@ backend/scripts/reset-demo.sh
 | 4 | 「修正清單」 | 依嚴重度排序，高嚴重度（公休日、歇業）在前；每項列出要改的文章；可打勾標記完成 | ✅ |
 | 5 | `GET /api/shops/{id}/health-checks/latest` | 與第 2 步是同一筆 | ✅ |
 
-### 正常情境：真實店家（會花 SerpApi 額度）
+### 正常情境：真實店家（需要 SerpApi 金鑰，會花額度）
 
 | # | 操作 | 預期結果 | 實際結果 |
 |---|---|---|---|
-| 1 | 選「巷子龍家常菜」，看已存的健檢結果 | 3 個 AI（Gemini、AI Overviews、AI Mode）共 21 則真實回答；ChatGPT 顯示「—」 | ✅ 能見度 33%、講對率 80%；能見度排名中湘八老 50%，高於巷子龍 33% |
-| 2 | 按「重新健檢」 | 約 2～4 分鐘、約 22 次 SerpApi 查詢（21 題次＋1 次 Google 地圖） | ✅ 3 分 28 秒，200；伺服器日誌中 `api_key` 出現 0 次 |
+| 1 | 設定 SerpApi 金鑰後啟動後端，用上方「建立真實店家」的指令建立巷子龍家常菜 | 200，回傳店家 id，`isDemo: false` | ✅ |
+| 2 | 首頁選「巷子龍家常菜」，按「開始健檢」 | 約 2～4 分鐘、約 22 次 SerpApi 查詢（21 題次＋1 次 Google 地圖）；3 個 AI（Gemini、AI Overviews、AI Mode）共 21 則真實回答，ChatGPT 顯示「—」 | ✅ 3 分 28 秒，200；伺服器日誌中 `api_key` 出現 0 次 |
+| 3 | 看報告 | 推薦矩陣、能見度排名出現 Google 地圖上的同區湘菜競品 | ✅ 能見度 33%、講對率 80%；湘八老 50%，高於巷子龍 33% |
+
+AI 每次回答可能不同，數字會和上表不一樣；本次實測的完整紀錄見 `docs/03_實測紀錄.md`。
 
 ### 異常情境
 
