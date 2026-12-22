@@ -39,6 +39,7 @@ public class ClaimExtractorTests
     [TestCase("巷口小館不接受訂位，現場候位。", "none")]
     [TestCase("巷口小館內用基本上不接受事先訂位，都是到門市現場取號。", "none")]
     [TestCase("巷口小館可以線上訂位。", "online")]
+    [TestCase("巷口小館不提供 Google 地圖線上訂位，需直接電話預約。", "phone")]
     [TestCase("巷口小館建議電話訂位。", "phone")]
     public void Extract_ReadsReservation(string text, string expected)
     {

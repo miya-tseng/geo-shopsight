@@ -152,7 +152,7 @@ public static partial class ClaimExtractor
     [GeneratedRegex("不(接受|開放|提供)?(事先|事前|預先)?(訂位|預約)|無法(事先)?訂位|現場(候位|取號)")]
     private static partial Regex NoReservationPattern();
 
-    [GeneratedRegex("(線上|網路|網上)(訂位|預約)")]
+    [GeneratedRegex("(?<!(不|無|沒有|不提供|不開放|不接受)[^，。,；;]{0,10})(線上|網路|網上)(訂位|預約)")]
     private static partial Regex OnlineReservationPattern();
 
     [GeneratedRegex("電話(訂位|預約)")]
