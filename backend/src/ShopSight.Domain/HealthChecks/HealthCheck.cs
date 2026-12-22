@@ -37,7 +37,11 @@ public class HealthCheck
             answer.Question,
             answer.Text,
             answer.MentionsShop,
-            ProblemsOf(shop, answer))).ToList();
+            ProblemsOf(shop, answer))
+        {
+            Rivals = answer.Rivals,
+            References = answer.References,
+        }).ToList();
 
         return new HealthCheck
         {

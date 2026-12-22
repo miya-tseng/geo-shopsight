@@ -26,6 +26,7 @@ public class HealthCheckApiTests
             Assert.That(latest.VisibilityRate, Is.EqualTo(25));
             Assert.That(latest.AccuracyRate, Is.EqualTo(55));
             Assert.That(latest.Results.SelectMany(result => result.Problems).Any(problem => problem is { Field: "closedDays", Claimed: "週一有開", Severity: "high" }), Is.True);
+            Assert.That(latest.Results.Where(result => !result.Question.Branded).SelectMany(result => result.Rivals), Has.Member("青禾餐館"));
         });
     }
 

@@ -12,29 +12,49 @@ public class SerpApiAnswerProvider(HttpClient http, string apiKey) : IAnswerProv
 
     public async Task<IReadOnlyList<AiAnswer>> AskAsync(Shop shop, IReadOnlyList<Question> questions)
     {
+        var rivals = await RivalCandidatesAsync(shop);
         var answers = new List<AiAnswer>();
         foreach (var question in questions)
         {
-            var results = await Task.WhenAll(HealthCheckQuestions.Platforms.Select(platform => AskAsync(shop, question, platform)));
+            var results = await Task.WhenAll(HealthCheckQuestions.Platforms.Select(platform => AskAsync(shop, question, platform, rivals)));
             answers.AddRange(results.OfType<AiAnswer>());
         }
 
         return answers.Count == 0 ? throw new AnswersUnavailableException() : answers;
     }
 
-    private async Task<AiAnswer?> AskAsync(Shop shop, Question question, string platform)
+    private async Task<IReadOnlyList<string>> RivalCandidatesAsync(Shop shop)
     {
-        var text = await FetchTextAsync(question.Text, platform);
-        if (text is null)
+        var root = await SearchAsync(new()
+        {
+            ["engine"] = "google_maps", ["q"] = $"{shop.City}{shop.District} {shop.Category}", ["hl"] = "zh-tw", ["gl"] = "tw",
+        });
+
+        if (root is not { } result || !result.TryGetProperty("local_results", out var places) || places.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return places.EnumerateArray().Select(place => StringOf(place, "title")).OfType<string>().ToList();
+    }
+
+    private async Task<AiAnswer?> AskAsync(Shop shop, Question question, string platform, IReadOnlyList<string> rivals)
+    {
+        if (await FetchAsync(question.Text, platform) is not { } root)
         {
             return null;
         }
 
+        var text = Text(root);
         var claims = question.Branded ? ClaimExtractor.Extract(shop, text) : new AnswerClaims();
-        return new AiAnswer(platform, question, text, ClaimExtractor.MentionsShop(shop, text), claims);
+        return new AiAnswer(platform, question, text, ClaimExtractor.MentionsShop(shop, text), claims)
+        {
+            Rivals = RivalMatcher.Mentioned(shop, rivals, text),
+            References = References(root),
+        };
     }
 
-    private async Task<string?> FetchTextAsync(string query, string platform)
+    private async Task<JsonElement?> FetchAsync(string query, string platform)
     {
         var root = await SearchAsync(platform switch
         {
@@ -49,7 +69,7 @@ public class SerpApiAnswerProvider(HttpClient http, string apiKey) : IAnswerProv
             root = await SearchAsync(new() { ["engine"] = "google_ai_overview", ["page_token"] = pageToken });
         }
 
-        return root is { } result ? Text(result) : null;
+        return root;
     }
 
     private async Task<JsonElement?> SearchAsync(Dictionary<string, string> parameters)
@@ -74,6 +94,29 @@ public class SerpApiAnswerProvider(HttpClient http, string apiKey) : IAnswerProv
             return null;
         }
     }
+
+    private static IReadOnlyList<Reference> References(JsonElement root)
+    {
+        var container = root.TryGetProperty("ai_overview", out var overview) ? overview : root;
+        if (!container.TryGetProperty("references", out var items) || items.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return items.EnumerateArray()
+            .Select(item => new Reference(StringOf(item, "title") ?? string.Empty, StringOf(item, "link") ?? string.Empty, StringOf(item, "source") ?? string.Empty))
+            .Where(reference => IsWebLink(reference.Link))
+            .DistinctBy(reference => reference.Link)
+            .ToList();
+    }
+
+    private static bool IsWebLink(string link) =>
+        Uri.TryCreate(link, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+
+    private static string? StringOf(JsonElement element, string key) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 
     private static bool HasError(JsonElement root) => root.TryGetProperty("error", out _);
 

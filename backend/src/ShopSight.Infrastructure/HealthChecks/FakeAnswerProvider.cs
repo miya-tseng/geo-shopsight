@@ -6,6 +6,8 @@ namespace ShopSight.Infrastructure.HealthChecks;
 
 public class FakeAnswerProvider : IAnswerProvider
 {
+    private static readonly string[] Rivals = ["青禾餐館", "好日子廚房", "午後小館"];
+
     private static readonly Dictionary<string, string[]> AccuratePlatforms = new()
     {
         ["scenario"] = ["google_ai_overview"],
@@ -22,11 +24,22 @@ public class FakeAnswerProvider : IAnswerProvider
         IReadOnlyList<AiAnswer> answers = questions
             .SelectMany(question => HealthCheckQuestions.Platforms.Select(platform =>
                 AccuratePlatforms[question.Kind].Contains(platform)
-                    ? Accurate(shop, question, platform)
-                    : Inaccurate(shop, question, platform)))
+                    ? Accurate(shop, question, platform) with { References = [GoogleMaps(shop)] }
+                    : Inaccurate(shop, question, platform) with { References = [WrongSource(shop, question)] }))
+            .Select(answer => answer with { Rivals = RivalMatcher.Mentioned(shop, Rivals, answer.Text) })
             .ToList();
         return Task.FromResult(answers);
     }
+
+    private static Reference GoogleMaps(Shop shop) =>
+        new($"{shop.Name}｜店家資訊", $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(shop.Name)}", "Google 地圖");
+
+    private static Reference WrongSource(Shop shop, Question question) => question.Kind switch
+    {
+        "scenario" or "open_now" => new($"{shop.District}聚餐餐廳推薦 10 選", "https://food.example.com/top10", "週末吃什麼"),
+        "review" => new($"[問題] {shop.Name}還有開嗎", "https://forum.example.com/food/1", "PTT 美食板"),
+        _ => new($"{shop.Name}食記：家常菜吃到飽", "https://blog.example.com/xiaopang/1", "小胖吃台北"),
+    };
 
     private static AiAnswer Accurate(Shop shop, Question question, string platform) => question.Kind switch
     {

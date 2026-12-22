@@ -132,7 +132,7 @@ public static partial class ClaimExtractor
         return day == DayOfWeek.Sunday ? "週日|星期日|星期天|禮拜日|禮拜天" : $"週{name}|星期{name}|禮拜{name}";
     }
 
-    private static string Normalize(string text) => text.Replace(" ", string.Empty).Replace("台", "臺");
+    internal static string Normalize(string text) => text.Replace(" ", string.Empty).Replace("台", "臺");
 
     [GeneratedRegex(@"[。！？!?]|\n\s*\n")]
     private static partial Regex SentenceBreak();
