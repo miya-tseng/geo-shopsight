@@ -25,6 +25,12 @@ public class ShopTests
     }
 
     [Test]
+    public void Create_IsNeverDemo()
+    {
+        Assert.That(Shop.Create(ValidDetails()).IsDemo, Is.False);
+    }
+
+    [Test]
     public void Create_WithOvernightHours_IsAllowed()
     {
         var shop = Shop.Create(ValidDetails() with { OpenTime = "17:00", CloseTime = "02:00" });

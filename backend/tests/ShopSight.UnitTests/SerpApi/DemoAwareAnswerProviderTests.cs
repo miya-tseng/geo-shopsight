@@ -7,27 +7,11 @@ namespace ShopSight.UnitTests.SerpApi;
 public class DemoAwareAnswerProviderTests
 {
     [Test]
-    public async Task AskAsync_ForDemoShop_UsesFakeAnswersWithoutCallingSerpApi()
+    public void AskAsync_ForShopCreatedByOwner_CallsSerpApi()
     {
         var shop = TestShops.Create();
         var stub = new StubSerpApi([]);
-        var provider = new DemoAwareAnswerProvider(new SerpApiAnswerProvider(new HttpClient(stub), "test-key"), new FakeAnswerProvider(), new DemoShops([shop.Id]));
-
-        var answers = await provider.AskAsync(shop, HealthCheckQuestions.For(shop));
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(stub.Requests, Is.Empty);
-            Assert.That(answers, Has.Count.EqualTo(28));
-        });
-    }
-
-    [Test]
-    public void AskAsync_ForRealShop_CallsSerpApi()
-    {
-        var shop = TestShops.Create();
-        var stub = new StubSerpApi([]);
-        var provider = new DemoAwareAnswerProvider(new SerpApiAnswerProvider(new HttpClient(stub), "test-key"), new FakeAnswerProvider(), new DemoShops([]));
+        var provider = new DemoAwareAnswerProvider(new SerpApiAnswerProvider(new HttpClient(stub), "test-key"), new FakeAnswerProvider());
 
         Assert.ThrowsAsync<AnswersUnavailableException>(() => provider.AskAsync(shop, HealthCheckQuestions.For(shop)));
         Assert.That(stub.Requests, Is.Not.Empty);

@@ -33,7 +33,7 @@ public class ShopResponse
 
     public bool IsDemo { get; init; }
 
-    public static ShopResponse From(Shop shop, bool isDemo) => new()
+    public static ShopResponse From(Shop shop) => new()
     {
         Id = shop.Id,
         Name = shop.Name,
@@ -48,6 +48,6 @@ public class ShopResponse
         Reservation = shop.Reservation,
         TimeLimitMinutes = shop.TimeLimitMinutes,
         PriceRange = shop.PriceRange,
-        IsDemo = isDemo,
+        IsDemo = shop.IsDemo,
     };
 }

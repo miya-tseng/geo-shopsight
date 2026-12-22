@@ -239,7 +239,7 @@ docs/
 
 | 資料表 | 欄位 | 說明 |
 |---|---|---|
-| `shops` | Id、Name、Category、City、District、Address、Telephone、OpenTime、CloseTime、ClosedDays（int[]）、Reservation、TimeLimitMinutes、PriceRange | 店家資料，即核對時的「正確答案」 |
+| `shops` | Id、Name、Category、City、District、Address、Telephone、OpenTime、CloseTime、ClosedDays（int[]）、Reservation、TimeLimitMinutes、PriceRange、IsDemo | 店家資料，即核對時的「正確答案」；`IsDemo` 只有種子資料的示範店為 true，透過 API 建立的店一律為 false |
 | `health_checks` | Id、ShopId（FK，刪除店家時一併刪除）、CreatedAt、VisibilityRate、AccuracyRate、Results（jsonb） | 一次健檢；`(ShopId, CreatedAt)` 建索引，查最新一次與冷卻時間 |
 
 `Results` 是每題 × 每個平台的結果：問題、回答原文、有沒有提到店家、提到的競品、引用來源、錯誤清單（欄位、AI 說的、正確答案、嚴重度）。健檢結果建立後不會修改，用 jsonb 整包存放，不拆成多張表。
@@ -249,7 +249,7 @@ docs/
 Application 只依賴 `IAnswerProvider`，不知道示範店的存在；由 Infrastructure 決定實作：
 
 - 沒有設定金鑰：`FakeAnswerProvider`
-- 有設定金鑰：`DemoAwareAnswerProvider`，示範店交給 `FakeAnswerProvider`，其他店家交給 `SerpApiAnswerProvider`
+- 有設定金鑰：`DemoAwareAnswerProvider`，依 `Shop.IsDemo` 把示範店交給 `FakeAnswerProvider`，其他店家交給 `SerpApiAnswerProvider`
 
 10 分鐘限制對所有店家都一樣。
 

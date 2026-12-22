@@ -36,6 +36,7 @@ public class ShopConfiguration : IEntityTypeConfiguration<Shop>
                 Reservation = "phone",
                 TimeLimitMinutes = (int?)90,
                 PriceRange = "300_600",
+                IsDemo = true,
             });
     }
 }

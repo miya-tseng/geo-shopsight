@@ -4,8 +4,8 @@ using ShopSight.Domain.Shops;
 
 namespace ShopSight.Infrastructure.HealthChecks;
 
-public class DemoAwareAnswerProvider(IAnswerProvider realProvider, FakeAnswerProvider demoProvider, DemoShops demoShops) : IAnswerProvider
+public class DemoAwareAnswerProvider(IAnswerProvider realProvider, FakeAnswerProvider demoProvider) : IAnswerProvider
 {
     public Task<IReadOnlyList<AiAnswer>> AskAsync(Shop shop, IReadOnlyList<Question> questions) =>
-        demoShops.Contains(shop.Id) ? demoProvider.AskAsync(shop, questions) : realProvider.AskAsync(shop, questions);
+        shop.IsDemo ? demoProvider.AskAsync(shop, questions) : realProvider.AskAsync(shop, questions);
 }

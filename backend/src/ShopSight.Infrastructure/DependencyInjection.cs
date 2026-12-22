@@ -40,9 +40,6 @@ public static class DependencyInjection
 
     private static void AddAnswerProvider(IServiceCollection services, IConfiguration configuration)
     {
-        var demoShops = new DemoShops([DemoData.ShopId]);
-        services.AddSingleton(demoShops);
-
         var apiKey = configuration["SerpApi:ApiKey"];
         if (string.IsNullOrWhiteSpace(apiKey))
         {
@@ -53,7 +50,6 @@ public static class DependencyInjection
         services.AddHttpClient(SerpApiClientName, client => client.Timeout = TimeSpan.FromSeconds(90)).RemoveAllLoggers();
         services.AddTransient<IAnswerProvider>(provider => new DemoAwareAnswerProvider(
             new SerpApiAnswerProvider(provider.GetRequiredService<IHttpClientFactory>().CreateClient(SerpApiClientName), apiKey),
-            new FakeAnswerProvider(),
-            demoShops));
+            new FakeAnswerProvider()));
     }
 }

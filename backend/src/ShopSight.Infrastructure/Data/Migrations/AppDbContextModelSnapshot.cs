@@ -84,6 +84,9 @@ namespace ShopSight.Infrastructure.Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -124,6 +127,7 @@ namespace ShopSight.Infrastructure.Data.Migrations
                             CloseTime = new TimeOnly(21, 0, 0),
                             ClosedDays = new[] { 1 },
                             District = "大安區",
+                            IsDemo = true,
                             Name = "巷口小館",
                             OpenTime = new TimeOnly(11, 30, 0),
                             PriceRange = "300_600",

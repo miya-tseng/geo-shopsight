@@ -44,6 +44,8 @@ public partial class Shop
 
     public int? TimeLimitMinutes { get; private set; }
 
+    public bool IsDemo { get; private set; }
+
     public string PriceRange { get; private set; } = string.Empty;
 
     public static Shop Create(ShopDetails details)
