@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { PLATFORMS } from '#shared/rules/labels'
 
+const config = useRuntimeConfig()
+
 const route = useRoute()
 const router = useRouter()
 const health = useHealthStore()
@@ -60,7 +62,7 @@ onMounted(async () => {
     </div>
 
     <div v-if="health.loading || health.running" class="card">
-      <p class="muted" style="margin-bottom: 12px">{{ health.running ? '正在把每個問題拿去問 4 個 AI，約需幾秒…' : '載入中…' }}</p>
+      <p class="muted" style="margin-bottom: 12px">{{ health.running ? (config.public.apiMode === 'http' ? '正在把每個問題拿去問 AI；示範店幾秒完成，真實店家約需 2～4 分鐘，請不要關閉頁面…' : '正在把每個問題拿去問 4 個 AI，約需幾秒…') : '載入中…' }}</p>
       <div class="skeleton" style="width: 60%" />
       <div class="skeleton" />
       <div class="skeleton" style="width: 80%" />

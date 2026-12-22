@@ -64,7 +64,7 @@ export interface AnswerReference {
   link: string
   site: string
   type: SourceType
-  year: number
+  year: number | null
   stance: SourceStance
   note: string
   wrongFields: FactField[]

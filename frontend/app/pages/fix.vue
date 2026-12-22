@@ -59,7 +59,7 @@ onMounted(() => fix.load())
                 <span class="pill pill-gray">{{ SOURCE_TYPE_LABELS[source.type] }}</span>
                 <span class="task-source-body">
                   <a :href="source.link" target="_blank" rel="noopener noreferrer">{{ source.site }}｜{{ source.title }}<i class="ph ph-arrow-square-out" aria-hidden="true" /></a>
-                  <small class="muted">{{ source.year }}・{{ source.note }}</small>
+                  <small class="muted">{{ source.year ? `${source.year}・` : '' }}{{ source.note }}</small>
                 </span>
               </li>
               <li>

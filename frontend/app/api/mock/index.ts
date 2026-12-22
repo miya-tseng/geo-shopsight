@@ -1,14 +1,14 @@
-import type { AnswerReference, CheckResult, Finding, FixTask, HealthCheck, HealthCheckSummary, Platform, Session, Severity, Shop } from '#shared/types'
-import { PLATFORMS, platformLabel } from '#shared/rules/labels'
+import type { CheckResult, HealthCheck, Session, Shop } from '#shared/types'
+import { PLATFORMS } from '#shared/rules/labels'
 import { validateShopInput } from '#shared/rules/validation'
-import { rate, visibilityRanking } from '~/utils/health'
+import { rate, summarize, taskKey, toTasks } from '~/utils/health'
 import { ApiError, type ShopSightApi } from '../types'
-import { ACCURATE_PLATFORMS, CITED_SOURCES, COMPETITORS, DEMO_OWNERS, SHOPS, mockQuestions, mockSources } from './data'
+import { ACCURATE_PLATFORMS, CITED_SOURCES, COMPETITORS, DEMO_OWNERS, REAL_SHOP_ID, SHOPS, mockQuestions, mockSources } from './data'
+import realHealthCheck from './realHealthCheck.json'
 
-const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2 }
 const LATENCY_MS = 300
 const HEALTH_CHECK_LATENCY_MS = 2000
-const STORAGE_KEY = 'shopsight-mock-v13'
+const STORAGE_KEY = 'shopsight-mock-v14'
 
 interface MockState {
   ownerId: string | null
@@ -67,9 +67,6 @@ function session(): Session {
   return { owner: DEMO_OWNERS.find((owner) => owner.id === state.ownerId) ?? null, demoOwners: DEMO_OWNERS }
 }
 
-function taskKey(finding: Finding): string {
-  return `${finding.field}:${finding.claimed}:${finding.truth}`
-}
 
 function fixedTaskKeys(): Set<string> {
   return new Set(ownHealthChecks().flatMap((check) => state.doneTasks[check.id] ?? []))
@@ -97,44 +94,8 @@ function runQuestions(shop: Shop): CheckResult[] {
   })
 }
 
-function summarize(check: HealthCheck): HealthCheckSummary {
-  return {
-    id: check.id,
-    createdAt: check.createdAt,
-    recommendRate: check.recommendRate,
-    accuracyRate: check.accuracyRate,
-    ranking: visibilityRanking(check).map(({ name, visibility }) => ({ name, visibility })),
-  }
-}
 
-function causes(reference: AnswerReference, finding: Finding): boolean {
-  return finding.field === 'visibility' ? reference.stance === 'missing' : reference.wrongFields.includes(finding.field)
-}
 
-function toTasks(results: CheckResult[], doneIds: string[]): FixTask[] {
-  const groups = new Map<string, { finding: Finding; platforms: Set<Platform>; sources: Map<string, AnswerReference> }>()
-  for (const result of results) {
-    for (const finding of result.findings.filter((item) => item.verdict === 'incorrect' && item.severity)) {
-      const key = taskKey(finding)
-      const group = groups.get(key) ?? { finding, platforms: new Set(), sources: new Map() }
-      group.platforms.add(result.platform)
-      for (const reference of result.references.filter((item) => causes(item, finding))) {
-        group.sources.set(reference.id, reference)
-      }
-      groups.set(key, group)
-    }
-  }
-  return [...groups.entries()]
-    .map(([id, { finding, platforms, sources }]) => ({
-      id,
-      done: doneIds.includes(id),
-      severity: finding.severity!,
-      sources: [...sources.values()],
-      action: finding.field === 'visibility' ? `在 Google 地圖、IG 寫清楚「${finding.truth.split('「')[1]?.replace('」', '') ?? '客人常問的條件'}」，讓 AI 推薦時找得到你` : `把「${finding.claimed}」更正為「${finding.truth}」`,
-      reason: `${[...platforms].map(platformLabel).join('、')}：${finding.message}`,
-    }))
-    .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
-}
 
 export const mockApi: ShopSightApi = {
   getSession: () => delay(session()),
@@ -167,7 +128,7 @@ export const mockApi: ShopSightApi = {
   runHealthCheck: async () => {
     const ownerId = requireOwner()
     const shop = ownShop()
-    const results = runQuestions(shop)
+    const results = shop.id === REAL_SHOP_ID ? (copy(realHealthCheck.results) as CheckResult[]) : runQuestions(shop)
     const healthCheck: HealthCheck = {
       id: `health-${crypto.randomUUID()}`,
       shopName: shop.name,

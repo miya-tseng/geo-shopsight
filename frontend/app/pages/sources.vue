@@ -67,7 +67,7 @@ onMounted(() => health.load())
                 <span class="pill pill-gray">{{ SOURCE_TYPE_LABELS[impact.reference.type] }}</span>
                 <strong>{{ impact.reference.site }}</strong>
                 <a :href="impact.reference.link" target="_blank" rel="noopener noreferrer">{{ impact.reference.title }}</a>
-                <span class="muted">{{ impact.reference.year }}</span>
+                <span v-if="impact.reference.year" class="muted">{{ impact.reference.year }}</span>
               </div>
               <p class="source-note">
                 {{ impact.reference.note }}

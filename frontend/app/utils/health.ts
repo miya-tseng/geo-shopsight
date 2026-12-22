@@ -1,4 +1,5 @@
-import type { AnswerReference, CheckQuestion, CheckResult, Finding, HealthCheck, Platform, Severity } from '#shared/types'
+import type { AnswerReference, CheckQuestion, CheckResult, Finding, FixTask, HealthCheck, HealthCheckSummary, Platform, Severity } from '#shared/types'
+import { platformLabel } from '#shared/rules/labels'
 
 export interface QuestionRow {
   question: CheckQuestion
@@ -158,4 +159,100 @@ export function citationShares<T extends string>(check: HealthCheck, keyOf: (ref
   return [...counts.entries()]
     .map(([key, count]) => ({ key, count, percent: percent(count, references.length) }))
     .sort((a, b) => b.count - a.count)
+}
+
+export interface RecommendationCell {
+  recommendsYou: boolean
+  others: string[]
+}
+
+export interface RecommendationRow {
+  platform: Platform
+  cells: (RecommendationCell | null)[]
+}
+
+export interface RecommendationGrid {
+  questions: CheckQuestion[]
+  rows: RecommendationRow[]
+}
+
+export function recommendationGrid(check: HealthCheck, platforms: Platform[]): RecommendationGrid {
+  const unbranded = check.results.filter((result) => !result.question.branded)
+  const questions = [...new Map(unbranded.map((result) => [result.question.id, result.question])).values()]
+  const rows = platforms.map((platform) => ({
+    platform,
+    cells: questions.map((question) => {
+      const result = unbranded.find((item) => item.platform === platform && item.question.id === question.id)
+      return result
+        ? { recommendsYou: result.mentions.includes(check.shopName), others: result.mentions.filter((name) => name !== check.shopName) }
+        : null
+    }),
+  }))
+  return { questions, rows }
+}
+
+export function conclusion(check: HealthCheck, platforms: Platform[], label: (platform: Platform) => string): string {
+  const rows = recommendationGrid(check, platforms).rows.filter((row) => row.cells.some((cell) => cell !== null))
+  const recommending = rows.filter((row) => row.cells.some((cell) => cell?.recommendsYou)).map((row) => label(row.platform))
+  const topRival = visibilityRanking(check).find((shop) => !shop.isYou && shop.visibility > 0)?.name
+
+  const findShop =
+    recommending.length === 0
+      ? `客人找店時，${rows.length} 個 AI 都沒有推薦你`
+      : recommending.length === rows.length
+        ? `客人找店時，${rows.length} 個 AI 都推薦了你`
+        : `客人找店時，${rows.length} 個 AI 中只有 ${recommending.join('、')} 推薦你`
+  const rival = topRival && recommending.length < rows.length ? `，最常被推薦的是「${topRival}」` : ''
+
+  const facts = uniqueProblems(check).filter((finding) => finding.field !== 'visibility')
+  const high = facts.filter((finding) => finding.severity === 'high').length
+  const askShop =
+    facts.length === 0 ? '問到你的店時，AI 都講對了' : high > 0 ? `問到你的店時，有 ${high} 項錯誤會讓客人白跑` : `問到你的店時，有 ${facts.length} 項資訊講錯`
+
+  return `${findShop}${rival}；${askShop}。`
+}
+
+const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2 }
+
+export function taskKey(finding: Finding): string {
+  return `${finding.field}:${finding.claimed}:${finding.truth}`
+}
+
+export function summarize(check: HealthCheck): HealthCheckSummary {
+  return {
+    id: check.id,
+    createdAt: check.createdAt,
+    recommendRate: check.recommendRate,
+    accuracyRate: check.accuracyRate,
+    ranking: visibilityRanking(check).map(({ name, visibility }) => ({ name, visibility })),
+  }
+}
+
+function causes(reference: AnswerReference, finding: Finding): boolean {
+  return finding.field === 'visibility' ? reference.stance === 'missing' : reference.wrongFields.includes(finding.field)
+}
+
+export function toTasks(results: CheckResult[], doneIds: string[]): FixTask[] {
+  const groups = new Map<string, { finding: Finding; platforms: Set<Platform>; sources: Map<string, AnswerReference> }>()
+  for (const result of results) {
+    for (const finding of result.findings.filter((item) => item.verdict === 'incorrect' && item.severity)) {
+      const key = taskKey(finding)
+      const group = groups.get(key) ?? { finding, platforms: new Set(), sources: new Map() }
+      group.platforms.add(result.platform)
+      for (const reference of result.references.filter((item) => causes(item, finding))) {
+        group.sources.set(reference.id, reference)
+      }
+      groups.set(key, group)
+    }
+  }
+  return [...groups.entries()]
+    .map(([id, { finding, platforms, sources }]) => ({
+      id,
+      done: doneIds.includes(id),
+      severity: finding.severity!,
+      sources: [...sources.values()],
+      action: finding.field === 'visibility' ? `在 Google 地圖、IG 寫清楚「${finding.truth.split('「')[1]?.replace('」', '') ?? '客人常問的條件'}」，讓 AI 推薦時找得到你` : `把「${finding.claimed}」更正為「${finding.truth}」`,
+      reason: `${[...platforms].map(platformLabel).join('、')}：${finding.message}`,
+    }))
+    .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
 }

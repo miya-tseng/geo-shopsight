@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const config = useRuntimeConfig()
 const session = useSessionStore()
 const shopStore = useShopStore()
 
@@ -56,7 +57,7 @@ async function signIn(ownerId: string) {
 
     <p class="auth-note">
       <i class="ph ph-shield-check" aria-hidden="true" />
-      <span>兩個示範帳號的資料互相隔離。資料皆為虛構。</span>
+      <span>{{ config.public.apiMode === 'http' ? '店家資料來自 .NET 後端。標「示範」的店用固定假回答，不花額度；其他店會呼叫 SerpApi 取得真實 AI 回答。' : '兩個示範帳號的資料互相隔離。資料皆為虛構。' }}</span>
     </p>
   </section>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HealthCheck, HealthCheckSummary } from '#shared/types'
+import { PLATFORMS, platformLabel } from '#shared/rules/labels'
 
 const props = defineProps<{ check: HealthCheck; previous: HealthCheckSummary | null }>()
 
@@ -11,12 +12,7 @@ const previousVisibility = computed(() => props.previous?.ranking.find((shop) =>
 
 const checkedAt = computed(() => new Date(props.check.createdAt).toLocaleString('zh-TW', { dateStyle: 'medium', timeStyle: 'short' }))
 
-const headline = computed(() => {
-  if (problems.value.length === 0) {
-    return 'AI 對你的店都講對了'
-  }
-  return highCount.value > 0 ? `有 ${highCount.value} 項錯誤會讓客人白跑，先修這幾項` : `有 ${problems.value.length} 項資訊要補上或更正`
-})
+const headline = computed(() => conclusion(props.check, PLATFORMS.map((platform) => platform.value), platformLabel))
 
 function change(current: number | null | undefined, before: number | null | undefined): { text: string; tone: string } | null {
   if (current === null || current === undefined || before === null || before === undefined) {
@@ -35,7 +31,7 @@ const accuracyChange = computed(() => change(props.check.accuracyRate, props.pre
     <div class="report-hero-main">
       <span class="report-hero-meta">{{ checkedAt }} 健檢・在{{ check.location }}提問</span>
       <h2>{{ headline }}</h2>
-      <p class="muted">{{ problems.length === 0 ? '建議每個月重新健檢一次，或改了店家資料後再檢查。' : `共 ${problems.length} 項要修正。修正清單會告訴你要改哪篇文章、改成什麼。` }}</p>
+      <p class="muted">{{ problems.length === 0 ? '建議每個月重新健檢一次，或改了店家資料後再檢查。' : `共 ${problems.length} 項要修正${highCount > 0 ? `，其中 ${highCount} 項會讓客人白跑` : ''}。修正清單會告訴你要改哪篇文章、改成什麼。` }}</p>
       <NuxtLink v-if="problems.length > 0" to="/fix" class="btn btn-dark">開始修正<i class="ph ph-arrow-right" aria-hidden="true" /></NuxtLink>
     </div>
     <dl class="report-hero-stats">
@@ -57,5 +53,6 @@ const accuracyChange = computed(() => change(props.check.accuracyRate, props.pre
         <span v-else class="muted">客人指名問你時，AI 完全講對的比例</span>
       </div>
     </dl>
+    <RecommendationMatrix :check="check" />
   </section>
 </template>

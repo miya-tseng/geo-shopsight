@@ -91,7 +91,7 @@ async function switchAccount() {
           <strong>{{ pageTitle }}</strong>
         </div>
         <div class="topbar-right">
-          <span class="pill pill-gray"><i class="ph ph-flask" aria-hidden="true" />{{ config.public.apiMode === 'mock' ? 'Mock API' : 'Prototype' }}</span>
+          <span class="pill pill-gray"><i class="ph ph-flask" aria-hidden="true" />{{ config.public.apiMode === 'mock' ? 'Mock API' : '.NET API' }}</span>
         </div>
       </header>
       <main class="page-content">
