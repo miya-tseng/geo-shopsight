@@ -79,7 +79,7 @@ async function switchAccount() {
         <button type="button" class="btn btn-sm" @click="switchAccount">
           <i class="ph ph-arrows-left-right" aria-hidden="true" />切換帳號
         </button>
-        <span class="footer-note">Prototype：資料皆為虛構。</span>
+        <span class="footer-note">{{ config.public.apiMode === 'http' ? 'Prototype：示範店為假資料，其他店家為真實 AI 回答。' : 'Prototype：資料皆為虛構。' }}</span>
       </div>
     </aside>
 
