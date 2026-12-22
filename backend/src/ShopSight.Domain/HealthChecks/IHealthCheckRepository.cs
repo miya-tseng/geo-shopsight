@@ -4,5 +4,7 @@ public interface IHealthCheckRepository
 {
     Task<HealthCheck?> FindLatestAsync(Guid shopId);
 
+    Task<IReadOnlyList<HealthCheck>> ListAsync(Guid shopId);
+
     Task AddAsync(HealthCheck healthCheck);
 }

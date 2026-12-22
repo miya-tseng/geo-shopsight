@@ -26,6 +26,17 @@ public class HealthCheckService(
         return HealthCheckResponse.From(healthCheck);
     }
 
+    public async Task<IReadOnlyList<HealthCheckResponse>?> ListAsync(Guid shopId)
+    {
+        if (await shops.FindAsync(shopId) is null)
+        {
+            return null;
+        }
+
+        var all = await healthChecks.ListAsync(shopId);
+        return all.Select(HealthCheckResponse.From).ToList();
+    }
+
     public async Task<HealthCheckResponse?> GetLatestAsync(Guid shopId)
     {
         var healthCheck = await healthChecks.FindLatestAsync(shopId);

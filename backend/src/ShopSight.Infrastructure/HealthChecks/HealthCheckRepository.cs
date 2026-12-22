@@ -12,6 +12,12 @@ public class HealthCheckRepository(AppDbContext dbContext) : IHealthCheckReposit
             .OrderByDescending(healthCheck => healthCheck.CreatedAt)
             .FirstOrDefaultAsync();
 
+    public async Task<IReadOnlyList<HealthCheck>> ListAsync(Guid shopId) =>
+        await dbContext.HealthChecks
+            .Where(healthCheck => healthCheck.ShopId == shopId)
+            .OrderByDescending(healthCheck => healthCheck.CreatedAt)
+            .ToListAsync();
+
     public async Task AddAsync(HealthCheck healthCheck)
     {
         dbContext.HealthChecks.Add(healthCheck);

@@ -48,6 +48,13 @@ public partial class Shop
 
     public static Shop Create(ShopDetails details)
     {
+        var shop = new Shop { Id = Guid.NewGuid() };
+        shop.Update(details);
+        return shop;
+    }
+
+    public void Update(ShopDetails details)
+    {
         var name = details.Name?.Trim() ?? string.Empty;
         var category = details.Category?.Trim() ?? string.Empty;
         var city = details.City?.Trim() ?? string.Empty;
@@ -73,22 +80,18 @@ public partial class Shop
         Require(details.TimeLimitMinutes is null or (>= TimeLimitMin and <= TimeLimitMax), "timeLimitMinutes", $"限時請填 {TimeLimitMin}～{TimeLimitMax} 分鐘的整數；不限時請選「不限時」");
         Require(PriceRangeOptions.Contains(details.PriceRange), "priceRange", "請選擇每人價位");
 
-        return new Shop
-        {
-            Id = Guid.NewGuid(),
-            Name = name,
-            Category = category,
-            City = city,
-            District = district,
-            Address = address,
-            Telephone = telephone,
-            OpenTime = ParseTime(details.OpenTime!),
-            CloseTime = ParseTime(details.CloseTime!),
-            ClosedDays = closedDays.Distinct().Order().Select(day => (DayOfWeek)day).ToArray(),
-            Reservation = details.Reservation!,
-            TimeLimitMinutes = details.TimeLimitMinutes,
-            PriceRange = details.PriceRange!,
-        };
+        Name = name;
+        Category = category;
+        City = city;
+        District = district;
+        Address = address;
+        Telephone = telephone;
+        OpenTime = ParseTime(details.OpenTime!);
+        CloseTime = ParseTime(details.CloseTime!);
+        ClosedDays = closedDays.Distinct().Order().Select(day => (DayOfWeek)day).ToArray();
+        Reservation = details.Reservation!;
+        TimeLimitMinutes = details.TimeLimitMinutes;
+        PriceRange = details.PriceRange!;
     }
 
     private static void Require(bool valid, string field, string message)

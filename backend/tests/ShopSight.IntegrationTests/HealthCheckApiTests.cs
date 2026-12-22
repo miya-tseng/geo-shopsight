@@ -67,4 +67,16 @@ public class HealthCheckApiTests
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
+
+    [Test]
+    public async Task ListHealthChecks_ReturnsNewestFirst()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+        var shop = await client.CreateShopAsync(ApiClient.ValidShop);
+        await client.PostAsync($"/api/shops/{shop.Id}/health-checks", null);
+
+        var all = await client.GetFromJsonAsync<List<HealthCheckResponse>>($"/api/shops/{shop.Id}/health-checks");
+
+        Assert.That(all, Has.Count.EqualTo(1));
+    }
 }

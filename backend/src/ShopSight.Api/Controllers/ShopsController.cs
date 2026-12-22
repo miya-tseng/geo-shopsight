@@ -9,6 +9,9 @@ namespace ShopSight.Api.Controllers;
 [Route("api/shops")]
 public class ShopsController(ShopService shops, HealthCheckService healthChecks) : ControllerBase
 {
+    [HttpGet]
+    public Task<IReadOnlyList<ShopResponse>> List() => shops.ListAsync();
+
     [HttpPost]
     public Task<ShopResponse> Create(ShopDetails details) => shops.CreateAsync(details);
 
@@ -22,6 +25,30 @@ public class ShopsController(ShopService shops, HealthCheckService healthChecks)
         }
 
         return shop;
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ShopResponse>> Update(Guid id, ShopDetails details)
+    {
+        var shop = await shops.UpdateAsync(id, details);
+        if (shop is null)
+        {
+            return NotFound();
+        }
+
+        return shop;
+    }
+
+    [HttpGet("{id:guid}/health-checks")]
+    public async Task<ActionResult<IReadOnlyList<HealthCheckResponse>>> ListHealthChecks(Guid id)
+    {
+        var all = await healthChecks.ListAsync(id);
+        if (all is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(all);
     }
 
     [HttpPost("{id:guid}/health-checks")]

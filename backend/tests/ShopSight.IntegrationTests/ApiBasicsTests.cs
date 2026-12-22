@@ -2,7 +2,7 @@ using System.Net;
 
 namespace ShopSight.IntegrationTests;
 
-public class ApiSkeletonTests
+public class ApiBasicsTests
 {
     [Test]
     public async Task Health_WithDatabaseRunning_ReturnsHealthy()

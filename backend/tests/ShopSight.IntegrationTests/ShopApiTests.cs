@@ -68,4 +68,47 @@ public class ShopApiTests
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
+
+    [Test]
+    public async Task UpdateShop_ThenGet_ReturnsUpdatedValues()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+        var created = await client.CreateShopAsync(ApiClient.ValidShop);
+
+        var response = await client.PutAsJsonAsync($"/api/shops/{created.Id}", ApiClient.ValidShop with { CloseTime = "22:00", ClosedDays = [2] });
+        var shop = await client.GetFromJsonAsync<ShopResponse>($"/api/shops/{created.Id}");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(shop!.CloseTime, Is.EqualTo("22:00"));
+            Assert.That(shop.ClosedDays, Is.EqualTo(new[] { 2 }));
+        });
+    }
+
+    [Test]
+    public async Task UpdateShop_WithInvalidTimeLimit_Returns422AndKeepsOldValues()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+        var created = await client.CreateShopAsync(ApiClient.ValidShop);
+
+        var response = await client.PutAsJsonAsync($"/api/shops/{created.Id}", ApiClient.ValidShop with { TimeLimitMinutes = 10 });
+        var shop = await client.GetFromJsonAsync<ShopResponse>($"/api/shops/{created.Id}");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That(shop!.TimeLimitMinutes, Is.EqualTo(90));
+        });
+    }
+
+    [Test]
+    public async Task ListShops_IncludesSeededShops()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+
+        var shops = await client.GetFromJsonAsync<List<ShopResponse>>("/api/shops");
+
+        Assert.That(shops!.Select(shop => shop.Id), Does.Contain(DemoData.ShopA).And.Contain(DemoData.ShopB));
+    }
 }
