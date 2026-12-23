@@ -1,8 +1,9 @@
+using ShopSight.Domain.HealthChecks;
 using ShopSight.Domain.Shops;
 
 namespace ShopSight.Application.Shops;
 
-public class ShopService(IShopRepository shops)
+public class ShopService(IShopRepository shops, IHealthCheckRepository healthChecks)
 {
     public async Task<ShopResponse> CreateAsync(ShopDetails details)
     {
@@ -34,5 +35,20 @@ public class ShopService(IShopRepository shops)
     {
         var shop = await shops.FindAsync(id);
         return shop is null ? null : ShopResponse.From(shop);
+    }
+
+    public async Task<ShopResponse?> ResetDemoAsync()
+    {
+        var all = await shops.ListAsync();
+        var demo = all.FirstOrDefault(shop => shop.IsDemo);
+        if (demo is null)
+        {
+            return null;
+        }
+
+        demo.Update(DemoShop.Defaults);
+        await shops.UpdateAsync(demo);
+        await healthChecks.DeleteAllAsync(demo.Id);
+        return ShopResponse.From(demo);
     }
 }

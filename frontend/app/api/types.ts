@@ -6,6 +6,7 @@ export interface ShopSightApi {
   signOut(): Promise<Session>
   getShop(): Promise<Shop>
   updateShop(input: ShopInput): Promise<Shop>
+  resetDemoShop(): Promise<Shop>
   runHealthCheck(): Promise<HealthCheck>
   getLatestHealthCheck(): Promise<HealthCheck | null>
   listHealthChecks(): Promise<HealthCheckSummary[]>

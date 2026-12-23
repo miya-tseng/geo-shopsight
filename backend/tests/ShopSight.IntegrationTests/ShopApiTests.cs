@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using ShopSight.Application.Shops;
 using ShopSight.Infrastructure.Data;
@@ -100,6 +101,69 @@ public class ShopApiTests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
             Assert.That(shop!.TimeLimitMinutes, Is.EqualTo(90));
         });
+    }
+
+    [TestCase("closedDays")]
+    [TestCase("timeLimitMinutes")]
+    public async Task UpdateShop_WithoutAmbiguousField_Returns422AndKeepsOldValues(string field)
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+        var created = await client.CreateShopAsync(ApiClient.ValidShop);
+        var body = JsonSerializer.SerializeToNode(ApiClient.ValidShop, JsonSerializerOptions.Web)!.AsObject();
+        body.Remove(field);
+
+        var response = await client.PutAsync($"/api/shops/{created.Id}", JsonContent.Create(body));
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var shop = await client.GetFromJsonAsync<ShopResponse>($"/api/shops/{created.Id}");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That(problem!.Extensions["field"]!.ToString(), Is.EqualTo(field));
+            Assert.That(shop!.TimeLimitMinutes, Is.EqualTo(90));
+            Assert.That(shop.ClosedDays, Is.EqualTo(new[] { 1 }));
+        });
+    }
+
+    [Test]
+    public async Task UpdateShop_WithExplicitNullTimeLimit_MeansNoLimit()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+        var created = await client.CreateShopAsync(ApiClient.ValidShop);
+
+        await client.PutAsJsonAsync($"/api/shops/{created.Id}", ApiClient.ValidShop with { TimeLimitMinutes = null });
+        var shop = await client.GetFromJsonAsync<ShopResponse>($"/api/shops/{created.Id}");
+
+        Assert.That(shop!.TimeLimitMinutes, Is.Null);
+    }
+
+    [Test]
+    public async Task CreateShop_WithWrongType_Returns422WithoutInternalNames()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+        var body = JsonSerializer.SerializeToNode(ApiClient.ValidShop, JsonSerializerOptions.Web)!.AsObject();
+        body["timeLimitMinutes"] = "abc";
+
+        var response = await client.PostAsync("/api/shops", JsonContent.Create(body));
+        var text = await response.Content.ReadAsStringAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That(response.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/problem+json"));
+            Assert.That(text, Does.Contain("\"field\":\"timeLimitMinutes\""));
+            Assert.That(text, Does.Not.Contain("ShopSight."));
+        });
+    }
+
+    [Test]
+    public async Task CreateShop_WithEmptyBody_Returns422()
+    {
+        using var client = TestEnvironment.Factory.CreateClient();
+
+        var response = await client.PostAsync("/api/shops", new StringContent("", System.Text.Encoding.UTF8, "application/json"));
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
     }
 
     [Test]

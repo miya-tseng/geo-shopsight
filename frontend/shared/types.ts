@@ -29,9 +29,10 @@ export interface Shop {
   reservation: ReservationPolicy
   timeLimitMinutes: number | null
   priceRange: PriceRange
+  isDemo: boolean
 }
 
-export type ShopInput = Omit<Shop, 'id' | 'ownerId'>
+export type ShopInput = Omit<Shop, 'id' | 'ownerId' | 'isDemo'>
 
 export type QuestionKind = 'scenario' | 'open_now' | 'compare' | 'review' | 'hours' | 'dining_rules' | 'reservation'
 

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization.Metadata;
 using ShopSight.Api;
 using ShopSight.Application.HealthChecks;
 using ShopSight.Application.Shops;
@@ -5,7 +6,11 @@ using ShopSight.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.TypeInfoResolver =
+        (options.JsonSerializerOptions.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver())
+            .WithAddedModifier(RequestProblemDetails.RequireAmbiguousShopFields))
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = RequestProblemDetails.Create);
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = DomainProblemDetails.Customize);
 builder.Services.AddSingleton(TimeProvider.System);

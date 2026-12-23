@@ -21,6 +21,38 @@ watch(
   { immediate: true },
 )
 
+const resetState = ref<'idle' | 'confirming' | 'resetting'>('idle')
+const resetError = ref('')
+let confirmTimer: ReturnType<typeof setTimeout> | undefined
+
+async function resetDemoShop() {
+  resetError.value = ''
+  if (resetState.value === 'idle') {
+    resetState.value = 'confirming'
+    confirmTimer = setTimeout(() => (resetState.value = 'idle'), 4000)
+    return
+  }
+  if (resetState.value !== 'confirming') {
+    return
+  }
+  clearTimeout(confirmTimer)
+  resetState.value = 'resetting'
+  try {
+    await shopStore.resetDemo()
+    health.reset()
+    fixStore.reset()
+    if (route.path === '/') {
+      await health.load()
+    } else {
+      await router.push('/')
+    }
+  } catch (error) {
+    resetError.value = toErrorMessage(error)
+  } finally {
+    resetState.value = 'idle'
+  }
+}
+
 async function switchAccount() {
   await session.signOut()
   shopStore.reset()
@@ -76,6 +108,17 @@ async function switchAccount() {
       </nav>
 
       <div class="sidebar-footer">
+        <button
+          v-if="shopStore.shop?.isDemo"
+          type="button"
+          class="btn btn-sm"
+          :disabled="resetState === 'resetting'"
+          title="刪除示範店的所有健檢紀錄，店家資料回到預設值"
+          @click="resetDemoShop"
+        >
+          <i class="ph ph-arrow-counter-clockwise" aria-hidden="true" />{{ resetState === 'confirming' ? '再按一次確認重設' : resetState === 'resetting' ? '重設中…' : '重設示範店' }}
+        </button>
+        <span v-if="resetError" class="footer-note" role="alert">{{ resetError }}</span>
         <button type="button" class="btn btn-sm" @click="switchAccount">
           <i class="ph ph-arrows-left-right" aria-hidden="true" />切換帳號
         </button>

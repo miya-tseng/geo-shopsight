@@ -51,6 +51,12 @@ public class ShopTests
     }
 
     [Test]
+    public void Create_WithNullClosedDays_ReportsClosedDays()
+    {
+        Assert.That(FieldWithError(ValidDetails() with { ClosedDays = null }), Is.EqualTo("closedDays"));
+    }
+
+    [Test]
     public void Create_WithSeveralInvalidFields_ReportsFirstError()
     {
         var details = ValidDetails() with { Name = " ", CloseTime = "25:00", TimeLimitMinutes = 10 };

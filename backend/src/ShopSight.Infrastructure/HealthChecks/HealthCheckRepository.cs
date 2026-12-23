@@ -23,4 +23,9 @@ public class HealthCheckRepository(AppDbContext dbContext) : IHealthCheckReposit
         dbContext.HealthChecks.Add(healthCheck);
         await dbContext.SaveChangesAsync();
     }
+
+    public Task DeleteAllAsync(Guid shopId) =>
+        dbContext.HealthChecks
+            .Where(healthCheck => healthCheck.ShopId == shopId)
+            .ExecuteDeleteAsync();
 }

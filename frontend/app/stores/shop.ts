@@ -24,6 +24,10 @@ export const useShopStore = defineStore('shop', {
       this.shop = await useApi().updateShop(input)
       return this.shop
     },
+    async resetDemo() {
+      this.shop = await useApi().resetDemoShop()
+      return this.shop
+    },
     reset() {
       this.shop = null
     },

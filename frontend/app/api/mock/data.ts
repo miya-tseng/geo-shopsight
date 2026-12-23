@@ -23,6 +23,7 @@ export const SHOPS: Shop[] = [
     reservation: 'phone',
     timeLimitMinutes: 90,
     priceRange: '300_600',
+    isDemo: true,
   },
   {
     id: 'shop-b',
@@ -39,6 +40,7 @@ export const SHOPS: Shop[] = [
     reservation: 'online',
     timeLimitMinutes: null,
     priceRange: '600_1000',
+    isDemo: true,
   },
 ]
 

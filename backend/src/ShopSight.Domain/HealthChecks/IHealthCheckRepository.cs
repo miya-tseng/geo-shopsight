@@ -7,4 +7,6 @@ public interface IHealthCheckRepository
     Task<IReadOnlyList<HealthCheck>> ListAsync(Guid shopId);
 
     Task AddAsync(HealthCheck healthCheck);
+
+    Task DeleteAllAsync(Guid shopId);
 }

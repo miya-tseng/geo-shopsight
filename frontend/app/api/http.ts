@@ -2,7 +2,7 @@ import type { AnswerReference, CheckQuestion, CheckResult, FactField, Finding, F
 import { summarize, toTasks } from '~/utils/health'
 import { ApiError, type ShopSightApi } from './types'
 
-type BackendShop = Omit<Shop, 'ownerId'> & { isDemo: boolean }
+type BackendShop = Omit<Shop, 'ownerId'>
 
 interface BackendProblem {
   field: string
@@ -238,6 +238,8 @@ export const httpApi: ShopSightApi = {
   getShop,
 
   updateShop: async (input: ShopInput) => toShop(await call<BackendShop>(`/api/shops/${selectedShopId()}`, { method: 'PUT', body: input })),
+
+  resetDemoShop: async () => toShop(await call<BackendShop>('/api/demo-shop/reset', { method: 'POST' })),
 
   runHealthCheck: async () => {
     const shop = await getShop()

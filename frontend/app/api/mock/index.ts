@@ -7,7 +7,7 @@ import { ACCURATE_PLATFORMS, CITED_SOURCES, COMPETITORS, DEMO_OWNERS, SHOPS, moc
 
 const LATENCY_MS = 300
 const HEALTH_CHECK_LATENCY_MS = 2000
-const STORAGE_KEY = 'shopsight-mock-v15'
+const STORAGE_KEY = 'shopsight-mock-v16'
 
 interface MockState {
   ownerId: string | null
@@ -121,6 +121,17 @@ export const mockApi: ShopSightApi = {
       throw new ApiError(422, { errors })
     }
     Object.assign(shop, copy(input))
+    return delay(shop)
+  },
+
+  resetDemoShop: async () => {
+    const ownerId = requireOwner()
+    const shop = ownShop()
+    Object.assign(shop, copy(SHOPS.find((item) => item.ownerId === ownerId)!))
+    for (const check of state.healthChecks.filter((item) => item.ownerId === ownerId)) {
+      delete state.doneTasks[check.id]
+    }
+    state.healthChecks = state.healthChecks.filter((item) => item.ownerId !== ownerId)
     return delay(shop)
   },
 

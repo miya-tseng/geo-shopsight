@@ -76,6 +76,7 @@ public partial class Shop
         Require(IsValidTime(details.OpenTime), "openTime", "開始營業時間格式應為 HH:mm（00:00–23:59）");
         Require(IsValidTime(details.CloseTime), "closeTime", "結束營業時間格式應為 HH:mm（00:00–23:59）");
         Require(details.OpenTime != details.CloseTime, "closeTime", "開始與結束時間不能相同；跨午夜請填隔天的結束時間，例如 17:00 到 02:00");
+        Require(details.ClosedDays is not null, "closedDays", "請提供公休日；沒有公休日請傳 []");
         Require(closedDays.All(day => day is >= 0 and <= 6), "closedDays", "公休日格式錯誤");
         Require(closedDays.Distinct().Count() < 7, "closedDays", "公休日不能是整週");
         Require(ReservationOptions.Contains(details.Reservation), "reservation", "請選擇訂位方式");
