@@ -2,11 +2,19 @@
 
 附近這麼多家，AI 為什麼推薦隔壁、不推薦你？ShopSight 用客人常問的問題去問 Gemini、AI Overviews、AI Mode（ChatGPT 需 SerpApi 付費方案），和店家資料逐項比對，找出 AI 沒推薦你、講錯你的地方，以及 AI 引用了哪些網頁。
 
-- 產品提案：`docs/簡報/ShopSight_產品提案_2頁.pdf`
-- 決策紀錄：`docs/adr/`
-- AI 使用與資安紀錄：`docs/05_AI使用與資安紀錄.md`（PDF：`docs/簡報/ShopSight_AI使用與資安紀錄.pdf`）
-- 實測紀錄：`docs/03_實測紀錄.md`
-- 成果展示（截圖與操作步驟）：`docs/成果展示/ShopSight_成果展示.pdf`
+## 初試繳交文件
+
+| 項目 | 檔案 | 內容 |
+|---|---|---|
+| A 產品提案 | [ShopSight_產品提案_2頁.pdf](docs/簡報/ShopSight_產品提案_2頁.pdf) | Q1～Q5：痛點、競品與差異化、MVP 範圍、走向市場、14 天驗證計畫 |
+| B MVP 與程式碼 | 本 repo | 環境需求、啟動方式、測試資料、驗收步驟見下方各節 |
+| C AI 使用與資安紀錄 | [PDF](docs/簡報/ShopSight_AI使用與資安紀錄.pdf)・[Markdown](docs/05_AI使用與資安紀錄.md) | 代表性提示詞、我的判斷與修正、5 項風險對照、防護實測 |
+| D 成果展示 | [ShopSight_成果展示.pdf](docs/成果展示/ShopSight_成果展示.pdf) | 截圖與操作步驟：核心流程、異常處理、最有價值的設計、尚未解決的問題 |
+| D 補充：操作影片 | [ShopSight_Demo.webm](docs/成果展示/ShopSight_Demo.webm) | 約 2 分半、無聲附字幕。實際操作前端與 Swagger：填資料 → 健檢報告 → 來源分析 → 修正清單，以及前端提示、404、422、429 等異常處理。若無法在 GitHub 直接播放，請下載後用 Chrome 開啟 |
+
+其他文件：[架構圖](docs/架構圖.png)・[決策紀錄（ADR）](docs/adr/)・[實測紀錄](docs/03_實測紀錄.md)・[競品分析](docs/04_競品分析.md)
+
+![ShopSight 端到端架構](docs/架構圖.png)
 
 > 目前狀態：**後端核心流程可用**（.NET 10 Web API ＋ PostgreSQL，透過 SerpApi 取得真實 AI 回答）；前端 Nuxt 可切換「Mock API」與「.NET API」兩種模式。
 
