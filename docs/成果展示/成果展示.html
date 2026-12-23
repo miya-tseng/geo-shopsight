@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>ShopSight 成果展示</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #12302a; --deep: #0b3d35; --green: #1f7a63; --mint: #e6f2ed; --bg: #f6f6f2; --line: #d9e3de; --red: #c4322b; --redbg: #fbeceb; --muted: #5b6b66; }
+  body { font-family: "PingFang TC", "Noto Sans TC", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .s { width: 1280px; height: 720px; padding: 56px 80px; position: relative; overflow: hidden; background: var(--bg); page-break-after: always; display: flex; flex-direction: column; }
+  .s.dark { background: var(--deep); color: #f2f7f5; }
+  .kick { align-self: flex-start; font-size: 22px; font-weight: 800; letter-spacing: .06em; color: #fff; background: var(--green); padding: 6px 18px; border-radius: 10px; margin-bottom: 14px; }
+  .kick span { font-size: 15px; font-weight: 700; margin-left: 10px; opacity: .85; }
+  .dark .kick { color: var(--deep); background: #8fd3bd; }
+  h1 { font-size: 56px; line-height: 1.15; font-weight: 800; }
+  h2 { font-size: 36px; line-height: 1.25; font-weight: 800; margin-bottom: 22px; }
+  .lead { font-size: 20px; line-height: 1.6; color: var(--muted); }
+  .dark .lead { color: #b9d6cc; }
+  .n { position: absolute; right: 48px; bottom: 24px; font-size: 13px; color: #9aa9a4; letter-spacing: .1em; }
+  .row { display: flex; gap: 32px; flex: 1; min-height: 0; }
+  .shot { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+  .shot img { display: block; width: 100%; border-radius: 6px; }
+  .cap { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.55; }
+  .mono { font-family: Menlo, monospace; }
+  .api { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 6px 6px; font-family: Menlo, monospace; font-size: 14px; font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+  .api i { font-style: normal; color: #fff; border-radius: 6px; padding: 4px 10px; font-size: 12px; }
+  .get i { background: #61affe; } .post i { background: #49cc90; } .put i { background: #fca130; }
+  .res { font-family: "PingFang TC", sans-serif; font-size: 14px; color: var(--muted); font-weight: 400; }
+  .res b { color: var(--red); } .res b.ok { color: var(--green); }
+  .ui { display: inline-flex; align-items: center; gap: 8px; background: var(--deep); color: #fff; border-radius: 10px; padding: 6px 14px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .ui em { font-style: normal; background: #8fd3bd; color: var(--deep); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+  .tag { display: inline-block; font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: var(--mint); color: var(--green); }
+  .tag.red { background: #f6d3d0; color: var(--red); }
+  .big { font-size: 64px; font-weight: 800; line-height: 1; color: var(--green); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; }
+  .card h3 { font-size: 19px; margin-bottom: 6px; line-height: 1.4; }
+  .card p, .card li { font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .side { width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  .step-n { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; font-size: 15px; align-items: center; justify-content: center; margin-right: 8px; }
+  .tr { display:flex; align-items:center; gap:12px; background:#123f37; border:1px solid #2c6b5e; border-radius:12px; padding:10px 14px; }
+  .tr b { font-family:Menlo,monospace; font-size:13px; color:#8fd3bd; width:92px; }
+  .tr em { font-style:normal; font-size:16px; font-weight:700; }
+  .tr s { color:#ff9b92; }
+</style>
+</head>
+<body>
+
+<section class="s dark" style="justify-content:center">
+  <div class="kick" style="font-size:15px;font-weight:700;letter-spacing:.12em;background:none;color:#8fd3bd;padding:0">ShopSight・成果展示</div>
+  <h1 style="max-width:560px">ShopSight<br>在地店家的 GEO 健檢</h1>
+  <p class="lead" style="margin-top:22px;font-size:23px;max-width:560px">附近這麼多家，AI 為什麼推薦隔壁、不推薦你？</p>
+  <p class="lead" style="margin-top:10px;font-size:16px;max-width:560px">GEO：讓 AI 回答時正確提到你的店，就像 SEO 之於 Google 搜尋</p>
+  <div style="display:flex;gap:12px;margin-top:34px">
+    <span class="tag" style="background:#164f45;color:#cfeee3">後端 C# / .NET 10</span>
+    <span class="tag" style="background:#164f45;color:#cfeee3">PostgreSQL</span>
+    <span class="tag" style="background:#164f45;color:#cfeee3">Nuxt 前端</span>
+  </div>
+  <div class="shot" style="position:absolute;right:80px;top:150px;width:440px;padding:0;border:none;border-radius:16px;overflow:hidden"><img src="img/ui-home.jpg" style="border-radius:0"></div>
+  <div class="n">01</div>
+</section>
+
+<section class="s">
+  <div class="kick">為什麼做這個</div>
+  <h2>AI 推薦的店，資訊不一定是對的</h2>
+  <div class="row" style="align-items:center;gap:56px">
+    <div style="flex:1">
+      <div class="big" style="font-size:110px">3 / 8</div>
+      <p style="font-size:24px;font-weight:700;margin:18px 0 10px">ChatGPT 推薦的 8 家店，3 家的營業資訊是錯的</p>
+      <p class="lead" style="font-size:17px">自行實測 2026-12-17，對照 Google 地圖</p>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+      <div class="card"><h3>👀 老闆看不到</h3><p>只顧 Google 地圖和 IG，不知道 AI 怎麼說自己</p></div>
+      <div class="card"><h3>📉 少了客人</h3><p>資訊沒寫清楚，AI 推薦了隔壁</p></div>
+      <div class="card"><h3>😠 白跑、負評</h3><p>AI 說有開，客人到了才發現公休</p></div>
+    </div>
+  </div>
+  <div class="n">02</div>
+</section>
+
+<section class="s">
+  <div class="kick">核心流程<span>操作總覽</span></div>
+  <h2>老闆只要四步：填資料 → 看報告 → 追來源 → 照清單改</h2>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;flex:1">
+    <div><div style="margin-bottom:8px;font-weight:800;font-size:17px"><span class="step-n">1</span>店家資料</div><div class="shot" style="height:300px;overflow:hidden"><img src="img/ui-form.jpg"></div><p class="cap">填營業時間、公休、訂位、限時、價位，按「儲存並開始健檢」</p></div>
+    <div><div style="margin-bottom:8px;font-weight:800;font-size:17px"><span class="step-n">2</span>健檢報告</div><div class="shot" style="height:300px;overflow:hidden"><img src="img/ui-report-demo.jpg"></div><p class="cap">7 題 × 4 個 AI，看誰推薦你、誰講錯</p></div>
+    <div><div style="margin-bottom:8px;font-weight:800;font-size:17px"><span class="step-n">3</span>來源分析</div><div class="shot" style="height:300px;overflow:hidden"><img src="img/ui-sources-demo.jpg"></div><p class="cap">AI 引用哪篇文章才講錯，影響越多題排越前面</p></div>
+    <div><div style="margin-bottom:8px;font-weight:800;font-size:17px"><span class="step-n">4</span>修正清單</div><div class="shot" style="height:300px;overflow:hidden"><img src="img/ui-fix-demo.jpg"></div><p class="cap">嚴重度高的排前面，改完打勾、重新健檢看分數</p></div>
+  </div>
+  <p class="cap" style="font-size:14px">畫面為實際執行的 Nuxt 前端，資料全部來自 .NET API。示範店「巷口小館」用固定模擬回答（不花費用）</p>
+  <div class="n">03</div>
+</section>
+
+<section class="s">
+  <div class="kick">核心流程<span>① 店家資料</span></div>
+  <h2>AI 的回答，會拿這份資料逐項核對</h2>
+  <div class="row">
+    <div class="shot" style="width:640px;align-self:flex-start"><img src="img/ui-form.jpg"></div>
+    <div class="side" style="width:auto;flex:1">
+      <div class="card"><h3>這 6 項就是健檢的「正確答案」</h3><p>公休日、關門時間、訂位方式、用餐限時、價位、是否還在營業</p></div>
+      <div class="card"><h3>按「儲存並開始健檢」</h3>
+        <div class="api put" style="margin:8px 0 6px"><i>PUT</i>/api/shops/{id}</div><br>
+        <div class="api post" style="margin:0"><i>POST</i>/api/shops/{id}/health-checks</div>
+        <p style="margin-top:8px">先存資料，再用最新資料健檢</p></div>
+      <div class="card"><h3>前端擋一次，後端再擋一次</h3><p>格式錯誤回 422，資料不會寫進資料庫（第 9 頁）</p></div>
+    </div>
+  </div>
+  <div class="n">04</div>
+</section>
+
+<section class="s">
+  <div class="kick">核心流程<span>② 健檢報告</span></div>
+  <h2>一次問 4 個 AI，看誰推薦你、誰講錯</h2>
+  <div class="row">
+    <div class="shot" style="width:700px;align-self:flex-start"><img src="img/ui-report-demo.jpg"></div>
+    <div class="side" style="flex:1">
+      <div class="card"><div class="big" style="font-size:44px">25%</div><h3 style="margin-top:6px">能見度</h3><p>客人沒指名你時，AI 提到你的比例</p></div>
+      <div class="card"><div class="big" style="font-size:44px">55%</div><h3 style="margin-top:6px">講對率</h3><p>客人指名問你時，AI 完全講對的比例</p></div>
+      <div class="card"><h3>下面的表格</h3><p>每個 AI 在兩種找店情境推薦了誰：紅色 = 推薦了「青禾餐館」而不是你</p></div>
+    </div>
+  </div>
+  <div class="n">05</div>
+</section>
+
+<section class="s dark">
+  <div class="kick">最有價值的設計<span>③ 來源分析</span></div>
+  <h2 style="margin-bottom:18px">每一個錯誤，都追到寫錯的那篇文章</h2>
+  <div class="row" style="gap:28px">
+    <div style="width:680px">
+      <div class="shot" style="background:#123f37;border-color:#2c6b5e"><img src="img/ui-sources-demo.jpg"></div>
+      <p class="cap" style="color:#b9d6cc">「小胖吃台北」一篇食記影響 4 題 → 先請作者更新它，效果最大</p>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:9px">
+      <p style="font-size:14px;color:#8fd3bd;font-weight:700">後端每個錯誤都帶這些欄位</p>
+      <div class="tr"><b>platform</b><em>ChatGPT</em></div>
+      <div class="tr"><b>question</b><em>週一有開嗎？</em></div>
+      <div class="tr"><b>problems</b><em><s>週一有開</s> → 週一公休</em></div>
+      <div class="tr" style="background:#f2f7f5;border-color:#f2f7f5"><b style="color:#1f7a63">references</b><em style="color:#12302a">小胖吃台北〈食記〉</em></div>
+      <div style="background:#f2f7f5;color:#12302a;border-radius:12px;padding:14px 16px;margin-top:6px">
+        <p style="font-size:13px;color:#1f7a63;font-weight:700;margin-bottom:4px">別的工具只給「你的分數 55 分」</p>
+        <p style="font-size:16px;font-weight:800;line-height:1.5">ShopSight 告訴你：哪篇文章寫錯、錯在哪、影響幾題</p>
+      </div>
+    </div>
+  </div>
+  <div class="n">06</div>
+</section>
+
+<section class="s">
+  <div class="kick">核心流程<span>④ 修正清單 → 重新健檢</span></div>
+  <h2>照清單改，改完再健檢一次</h2>
+  <div class="row">
+    <div class="shot" style="width:700px;align-self:flex-start"><img src="img/ui-fix-demo.jpg"></div>
+    <div class="side" style="flex:1">
+      <div class="card"><h3>嚴重度高的排前面</h3><p>說「已經歇業」、公休日講錯，客人會白跑</p></div>
+      <div class="card"><h3>每項都附「去哪裡改」</h3><p>寫錯的文章連結（請作者更新），加上自家能改的 Google 地圖、IG</p></div>
+      <div class="card"><h3>改完打勾 → 重新健檢</h3><p>看能見度、講對率有沒有上升；同一家店 10 分鐘內只能健檢一次（第 11 頁）</p></div>
+    </div>
+  </div>
+  <div class="n">07</div>
+</section>
+
+<section class="s">
+  <div class="kick">真實店家實測</div>
+  <h2>不只示範資料：真實店家、真實 AI 回答</h2>
+  <div class="row">
+    <div class="shot" style="width:700px;align-self:flex-start"><img src="img/ui-report-real.jpg"></div>
+    <div class="side" style="flex:1">
+      <div class="card"><h3>巷子龍家常菜（大安區湘菜）</h3><p>透過 SerpApi 實際詢問 4 個 AI，2026-12-23 健檢</p></div>
+      <div class="card"><div class="big" style="font-size:30px;white-space:nowrap">33% ・ #3 ・ 80%</div><p style="margin-top:6px">能見度、排名、講對率</p></div>
+      <div class="card"><h3>實測發現</h3><p>找店時 AI 最常推薦「湘八老」；ChatGPT 兩題都沒有資料，系統照實顯示「沒有資料」，不用假資料補</p></div>
+    </div>
+  </div>
+  <div class="n">08</div>
+</section>
+
+<section class="s">
+  <div class="kick">異常處理 ①<span>格式錯誤</span></div>
+  <h2>前端即時提示，跳過前端打 API 也擋得住</h2>
+  <div class="row" style="gap:28px">
+    <div style="flex:1">
+      <div class="ui">前端<em>店家資料</em>清空店名</div>
+      <div class="shot"><img src="img/ai-form.png"></div>
+      <p class="cap">欄位下方立刻顯示「請填寫店名」，按鈕送不出去</p>
+    </div>
+    <div style="flex:1">
+      <div class="api put"><i>PUT</i>/api/shops/{id}　不帶 name <span class="res">→ <b>422</b></span></div>
+      <div class="shot"><img src="img/s-422.jpg"></div>
+      <p class="cap"><b style="color:var(--ink)">detail</b> 中文訊息、<b style="color:var(--ink)">field</b> 指出欄位，前端據此標紅。再 GET 一次：<b style="color:var(--ink)">資料庫沒被寫入</b></p>
+    </div>
+  </div>
+  <div class="n">09</div>
+</section>
+
+<section class="s">
+  <div class="kick">異常處理 ②<span>實測發現後修正</span></div>
+  <h2>亂帶 id → 404；漏傳欄位、型別錯誤 → 422</h2>
+  <div class="row" style="gap:28px">
+    <div style="flex:1">
+      <div class="api get"><i>GET</i>/api/shops/{亂打的 id} <span class="res">→ <b>404</b></span></div>
+      <div class="shot"><img src="img/s-404.jpg"></div>
+      <p class="cap">不是 GUID 格式也是 404；對不存在的店健檢同樣 404，不會呼叫付費 API</p>
+    </div>
+    <div style="flex:1">
+      <div class="api put"><i>PUT</i>/api/shops/{id}　不帶 timeLimitMinutes <span class="res">→ <b>422</b></span></div>
+      <div class="shot"><img src="img/s-missing.jpg"></div>
+      <p class="cap">修正前回 200，被悄悄存成「不限時」；型別錯誤（<span class="mono">"abc"</span>）修正前回 400 還帶出內部類別名稱。現在一律 422 中文訊息＋field</p>
+    </div>
+  </div>
+  <div class="n">10</div>
+</section>
+
+<section class="s">
+  <div class="kick">異常處理 ③<span>保護付費 API</span></div>
+  <h2>10 分鐘內重複健檢 → 429，不花費用</h2>
+  <div class="row" style="gap:28px;flex:none">
+    <div style="flex:1">
+      <div class="ui">前端<em>健檢報告</em>再按「重新健檢」</div>
+      <div class="shot"><img src="img/ai-429.png"></div>
+      <p class="cap">顯示提示，畫面保留上一次的報告</p>
+    </div>
+    <div style="flex:1">
+      <div class="api post"><i>POST</i>.../health-checks　連按兩次 <span class="res">→ <b>429</b></span></div>
+      <div class="shot"><img src="img/s-429.jpg"></div>
+      <p class="cap">在呼叫 SerpApi 之前就擋下</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:20px;margin-top:22px">
+    <div class="card" style="flex:1;display:flex;align-items:center;gap:20px"><div class="big" style="font-size:44px;color:var(--red)">503</div><p>AI 平台全部失敗時：<b style="color:var(--ink)">不用假資料、不存空紀錄</b></p></div>
+    <div class="card" style="flex:1;display:flex;align-items:center;gap:20px"><div class="big" style="font-size:44px">99</div><p>個後端測試全數通過（單元 76、整合 23）</p></div>
+  </div>
+  <div class="n">11</div>
+</section>
+
+<section class="s">
+  <div class="kick">尚未解決的問題 ①<span>判斷準確度</span></div>
+  <h2>ShopSight 自己判斷得準不準，還沒量化</h2>
+  <div class="row">
+    <div style="width:690px">
+      <div class="shot"><img src="img/ui-sources-real.jpg"></div>
+      <p class="cap">真實店家的來源分析：9 個「寫錯你的來源」，全部是同一句「營業到 14:00」</p>
+    </div>
+    <div class="side" style="flex:1">
+      <div class="card" style="background:var(--redbg);border-color:#f0b9b4"><h3>這其實是系統誤判</h3><p>14:00 是午休開始，不是關門。店家照清單去改，就是改了沒錯的資訊</p></div>
+      <div class="card"><h3>人工核對 1 家店，找到 3 種誤判</h3><p>午休、否定詞（「不走」線上訂位）、多種價位</p></div>
+      <div class="card"><h3>下一步</h3><p>建立標註測試集量出誤判率；營業時間改成可多段，抽取改用 LLM</p></div>
+    </div>
+  </div>
+  <div class="n">12</div>
+</section>
+
+<section class="s">
+  <div class="kick">尚未解決的問題 ②</div>
+  <h2>上線前還要補的兩件事</h2>
+  <div class="row" style="gap:20px;align-items:flex-start">
+    <div class="card" style="flex:1;padding:26px 28px">
+      <span class="tag">新店家</span>
+      <h3 style="margin:14px 0 12px;font-size:22px">新開的店，報告會失準</h3>
+      <ul>
+        <li>AI 回答「查不到」會被當成沒講錯，講對率虛高</li>
+        <li>沒有文章可追，給不出「去建立資訊」的建議</li>
+        <li>只比對店名，同名店會被認錯</li>
+      </ul>
+    </div>
+    <div class="card" style="flex:1;padding:26px 28px;background:var(--redbg);border-color:#f0b9b4">
+      <span class="tag red">資安</span>
+      <h3 style="margin:14px 0 12px;font-size:22px">沒有帳號權限：任何人都能修改任何店家</h3>
+      <ul>
+        <li>首頁的「切換帳號」只是選店家，沒有登入</li>
+        <li>下一步：加入登入，每支 API 檢查擁有者，不是自己的店回 404（不透露這家店存在）</li>
+        <li>必須由後端做，前端隱藏按鈕不能取代授權</li>
+      </ul>
+    </div>
+  </div>
+  <div class="n">13</div>
+</section>
+
+</body>
+</html>

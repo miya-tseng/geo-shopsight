@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>ShopSight 架構圖</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1600px; height: 1000px; font-family: "PingFang TC", "Noto Sans TC", sans-serif; color: #12302a; background: #f6f6f2; padding: 44px 52px; position: relative; }
+  h1 { font-size: 30px; font-weight: 800; }
+  .sub { font-size: 16px; color: #5b6b66; margin: 6px 0 26px; }
+  .box { background: #fff; border: 1.5px solid #c9d8d1; border-radius: 14px; padding: 14px 16px; position: absolute; }
+  .box h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .box p { font-size: 13px; color: #5b6b66; line-height: 1.5; }
+  .dk { background: #0b3d35; border-color: #0b3d35; color: #fff; }
+  .dk p { color: #b9d6cc; }
+  .layer { position: absolute; border-radius: 14px; padding: 12px 14px; }
+  .layer > b { font-size: 13px; letter-spacing: .08em; color: #1f7a63; display: block; margin-bottom: 8px; }
+  .cls { display: inline-block; background: #fff; border: 1px solid #c9d8d1; border-radius: 8px; padding: 6px 10px; font-size: 13px; margin: 0 6px 6px 0; }
+  .cls small { color: #5b6b66; font-size: 12px; margin-left: 4px; }
+  .mono { font-family: Menlo, monospace; }
+  svg { position: absolute; left: 0; top: 0; }
+  .lbl { position: absolute; font-size: 12px; color: #1f7a63; font-weight: 700; background: #f6f6f2; padding: 0 4px; }
+  .steps { position: absolute; left: 52px; right: 52px; bottom: 36px; display: flex; gap: 10px; }
+  .st { flex: 1; background: #e6f2ed; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+  .st b { color: #1f7a63; margin-right: 4px; }
+</style>
+</head>
+<body>
+<h1>ShopSight 端到端架構</h1>
+<p class="sub">一條核心流程：店家資料 → 一鍵健檢 → 健檢報告 → 來源分析 → 修正清單 → 重新健檢</p>
+
+<svg width="1600" height="1000">
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a63"/></marker></defs>
+  <g stroke="#1f7a63" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="232" y1="235" x2="282" y2="235"/>
+    <line x1="472" y1="235" x2="522" y2="235"/>
+    <line x1="1132" y1="300" x2="1180" y2="300"/>
+    <line x1="1132" y1="560" x2="1182" y2="560"/>
+    <line x1="1290" y1="622" x2="1290" y2="654"/>
+  </g>
+</svg>
+
+<div class="box" style="left:52px;top:190px;width:180px;height:90px"><h3>店家（瀏覽器）</h3><p>小餐廳老闆</p></div>
+<span class="lbl" style="left:236px;top:212px">HTTPS</span>
+
+<div class="box" style="left:282px;top:170px;width:190px;height:130px"><h3>Nuxt 前端</h3><p>店家資料、健檢報告、來源分析、修正清單<br><span class="mono">/api/**</span> 轉送到後端</p></div>
+<span class="lbl" style="left:476px;top:212px">JSON</span>
+
+<div class="layer" style="left:522px;top:120px;width:610px;background:#eaf1ed;border:1.5px dashed #9fbfb2">
+  <b style="font-size:15px;color:#0b3d35">.NET 10 Web API（DDD 四層）</b>
+  <div class="layer" style="position:relative;background:#fff;border:1px solid #d9e3de;margin-bottom:10px">
+    <b>API</b>
+    <span class="cls">ShopsController<small>7 支 API</small></span>
+    <span class="cls">ProblemDetails<small>404・422・429・503</small></span>
+  </div>
+  <div class="layer" style="position:relative;background:#fff;border:1px solid #d9e3de;margin-bottom:10px">
+    <b>APPLICATION</b>
+    <span class="cls">ShopService<small>建立、更新店家</small></span>
+    <span class="cls">HealthCheckService<small>執行健檢</small></span>
+    <span class="cls">IAnswerProvider<small>介面</small></span>
+  </div>
+  <div class="layer" style="position:relative;background:#fff;border:1px solid #d9e3de;margin-bottom:10px">
+    <b>DOMAIN（核心規則，不依賴外部）</b>
+    <span class="cls">Shop<small>欄位驗證</small></span>
+    <span class="cls">HealthCheckQuestions<small>產生 7 題</small></span>
+    <span class="cls">ClaimExtractor<small>從回答抽出說法</small></span>
+    <span class="cls">FactChecker<small>6 項核對</small></span>
+    <span class="cls">RivalMatcher<small>找出競品</small></span>
+    <span class="cls">HealthCheck<small>能見度、講對率、10 分鐘限制</small></span>
+  </div>
+  <div class="layer" style="position:relative;background:#fff;border:1px solid #d9e3de">
+    <b>INFRASTRUCTURE</b>
+    <span class="cls">ShopRepository</span>
+    <span class="cls">HealthCheckRepository<small>EF Core</small></span>
+    <span class="cls">DemoAwareAnswerProvider<small>示範店 / 真實店分流</small></span>
+    <span class="cls">FakeAnswerProvider<small>示範店固定回答</small></span>
+    <span class="cls">SerpApiAnswerProvider<small>真實 AI 回答</small></span>
+  </div>
+</div>
+
+<div class="box" style="left:1182px;top:250px;width:216px;height:110px"><h3>PostgreSQL 17</h3><p>shops、health_checks<br>健檢結果存 JSON（回答、錯誤、來源）</p></div>
+<span class="lbl" style="left:1132px;top:306px">EF Core</span>
+
+<div class="box dk" style="left:1182px;top:500px;width:216px;height:120px"><h3>SerpApi（付費）</h3><p>金鑰放 user-secrets<br>逾時 90 秒，不記錄網址</p></div>
+<span class="lbl" style="left:1134px;top:566px">HTTPS</span>
+
+<div class="box" style="left:1182px;top:660px;width:216px;height:116px"><p style="color:#12302a;font-size:14px;line-height:1.7">ChatGPT<br>Gemini<br>Google AI Overviews<br>Google AI Mode</p></div>
+
+<div class="steps">
+  <div class="st"><b>1</b>前端 <span class="mono">POST /api/shops/{id}/health-checks</span></div>
+  <div class="st"><b>2</b>10 分鐘內已健檢 → 429，不呼叫付費 API</div>
+  <div class="st"><b>3</b>依店家資料產生 7 題，問 4 個 AI</div>
+  <div class="st"><b>4</b>抽出 AI 的說法，和店家資料逐項核對，記下引用的文章</div>
+  <div class="st"><b>5</b>算能見度、講對率，存進資料庫</div>
+  <div class="st"><b>6</b>回傳報告；AI 全部失敗 → 503，不存紀錄</div>
+</div>
+</body>
+</html>

@@ -4,8 +4,9 @@
 
 - 產品提案：`docs/簡報/ShopSight_產品提案_2頁.pdf`
 - 決策紀錄：`docs/adr/`
-- AI 使用與資安紀錄：`docs/05_AI使用與資安紀錄.md`
+- AI 使用與資安紀錄：`docs/05_AI使用與資安紀錄.md`（PDF：`docs/簡報/ShopSight_AI使用與資安紀錄.pdf`）
 - 實測紀錄：`docs/03_實測紀錄.md`
+- 成果展示（截圖與操作步驟）：`docs/成果展示/ShopSight_成果展示.pdf`
 
 > 目前狀態：**後端核心流程可用**（.NET 10 Web API ＋ PostgreSQL，透過 SerpApi 取得真實 AI 回答）；前端 Nuxt 可切換「Mock API」與「.NET API」兩種模式。
 
@@ -78,7 +79,7 @@ dotnet run --project src/ShopSight.Api --launch-profile http
 
 #### 設定 SerpApi 金鑰（選用，驗收時可略過）
 
-> **沒有 SerpApi 金鑰也能完整驗收。**不設定時，所有店家都改用固定的模擬回答：健檢流程、報告、修正清單、欄位驗證、429 與 404 都能正常操作，也不會產生任何費用。只有要對真實店家取得 AI 的實際回答時才需要金鑰；本專案的真實健檢結果記錄在 `docs/03_實測紀錄.md`。
+> **沒有 SerpApi 金鑰也能完整驗收。**不設定時，所有店家都改用固定的模擬回答：健檢流程、報告、修正清單、欄位驗證、429 與 404 都能正常操作，也不會產生任何費用。只有要對真實店家**重新**取得 AI 的實際回答時才需要金鑰；要看已經跑過的真實健檢結果，執行 `backend/scripts/load-real-shop.sh` 匯入快照即可（見「測試資料」）。
 
 金鑰放在 user-secrets，不會進入 repo：
 
@@ -112,24 +113,40 @@ npm test
 npm run typecheck
 ```
 
-後端 91 個測試（單元 75、整合 16），前端型別檢查與 Vitest 皆通過。
+後端 99 個測試（單元 76、整合 23），前端型別檢查與 Vitest 皆通過。
 
 ## 測試資料
 
 | 店家 | 類型 | 資料 | 健檢回答來源 |
 |---|---|---|---|
 | 巷口小館（**示範・假資料**） | 種子資料（migration） | 台菜餐廳，臺北市大安區；11:30–21:00，週一公休，電話訂位，限時 90 分鐘，人均 300～600 元 | 固定模擬回答，不呼叫 SerpApi、不花額度 |
-| 巷子龍家常菜（真實店家） | **需自行用 API 建立**（見下方） | 湘菜，臺北市大安區四維路 25 號；11:30–21:00，週二公休，電話訂位，不限時，人均 300～600 元 | 有設定 SerpApi 金鑰：真實 AI 回答；沒有設定：模擬回答 |
+| 巷子龍家常菜（真實店家） | **執行 `load-real-shop.sh` 匯入**（見下方） | 湘菜，臺北市大安區四維路 25 號；11:30–21:00，週二公休，電話訂位，不限時，人均 300～600 元 | 匯入的快照：2026-12-23 的真實 AI 回答。之後再健檢：有設定 SerpApi 金鑰為真實回答；沒有設定為模擬回答 |
 
 - 巷口小館與模擬回答中的競品（青禾餐館、好日子廚房、午後小館）、文章（小胖吃台北、週末吃什麼）都是虛構的，網址使用 `example.com`。
 - 巷子龍家常菜的店名、地址、電話、公休日來自公開資訊；營業時間（實際有午休）與價位是整理後的近似值，**未向店家確認**。
-- 還原示範店（刪除健檢紀錄、店家資料回到預設值）：
+- 還原示範店（刪除健檢紀錄、店家資料回到預設值）：進入示範店後，按左下角「重設示範店」，再按一次確認（Mock API 模式也有）。只會重設示範店，真實店家的健檢紀錄不受影響。也可以用指令：
 
 ```bash
 backend/scripts/reset-demo.sh
 ```
 
-建立真實店家（也可以在 Swagger 的 `POST /api/shops` 貼上同一段 JSON）：
+#### 看真實店家的健檢結果（不需要金鑰、不花額度）
+
+`backend/scripts/real-shop-snapshot.sql` 是巷子龍家常菜 2026-12-23 用 SerpApi 跑出的真實健檢結果（Gemini、AI Overviews、AI Mode 的原文回答與引用來源；能見度 33%、講對率 80%）。先啟動後端（讓 migration 建好資料表），再執行：
+
+```bash
+backend/scripts/load-real-shop.sh
+```
+
+出現 `Real shop snapshot loaded.` 後重新整理前端，首頁選「巷子龍家常菜」即可看報告、逐題回答、來源分析與修正清單。可以重複執行，已存在的資料會略過。
+
+- 快照不含 SerpApi 金鑰或任何帳密。
+- 自己跑出新的真實結果後，可用 `backend/scripts/export-real-shop.sh` 重新匯出快照。
+- 兩支 script 預設連 `docker compose` 的資料庫；改用其他 PostgreSQL 時設定 `PSQL`，例如 `PSQL="psql -h localhost -p 5433 -U shopsight -d shopsight" backend/scripts/load-real-shop.sh`。
+
+#### 自己建立真實店家（要重新取得 AI 回答時）
+
+已經匯入快照就不用再建立，否則會出現兩家同名店家。也可以在 Swagger 的 `POST /api/shops` 貼上同一段 JSON：
 
 ```bash
 curl -X POST http://localhost:5180/api/shops \
@@ -150,12 +167,14 @@ Mock API 模式另有兩個虛構的示範帳號：A「巷口小館」（台菜�
 | `POST /api/shops/{id}/health-checks` | 執行健檢 | 404、429、503 |
 | `GET /api/shops/{id}/health-checks` | 歷次健檢，新的在前 | 404 |
 | `GET /api/shops/{id}/health-checks/latest` | 最新一次健檢 | 404 |
+| `POST /api/demo-shop/reset` | 重設示範店：刪除它的健檢紀錄，店家資料回到預設值；不影響其他店家 | 404（沒有示範店） |
 
 錯誤一律回傳 ProblemDetails（`application/problem+json`），欄位驗證錯誤會帶 `field`，不包含 stack trace。
 
 | 狀態碼 | 情境 | `detail` |
 |---|---|---|
 | 422 | 欄位格式錯誤 | 例：「請填寫店名」，`field: "name"` |
+| 422 | 漏傳 `closedDays`／`timeLimitMinutes`，或型別錯誤、空的 body | 例：「請提供 timeLimitMinutes；不限時請傳 null」，`field: "timeLimitMinutes"`；沒有公休日請傳 `[]` |
 | 429 | 同一家店 10 分鐘內重複健檢 | 「同一家店 10 分鐘內只能健檢一次，請稍後再試」 |
 | 503 | 所有 AI 平台都取不到回答 | 「目前無法取得 AI 回答，請稍後再試」 |
 
@@ -167,18 +186,25 @@ Mock API 模式另有兩個虛構的示範帳號：A「巷口小館」（台菜�
 
 | # | 操作 | 預期結果 | 實際結果 |
 |---|---|---|---|
-| 0 | 執行 `backend/scripts/reset-demo.sh` | 示範店沒有健檢紀錄 | `Demo shop reset.` |
+| 0 | 進入示範店按左下角「重設示範店」並再按一次確認（或執行 `backend/scripts/reset-demo.sh`） | 示範店沒有健檢紀錄，回到第一次使用引導 | ✅ |
 | 1 | 首頁選「巷口小館（示範・假資料）」 | 進入第一次使用引導 | ✅ |
 | 2 | 「店家資料」確認資料後按「儲存並開始健檢」（`PUT /api/shops/{id}` → `POST .../health-checks`） | 200；能見度 25%、講對率 55%；有高嚴重度錯誤「週一有開」（其實週一公休） | ✅ 25% / 55%，`closedDays` 錯誤嚴重度 `high` |
 | 3 | 看「逐題看回答」與「來源分析」 | 每題 4 個 AI 的回答；錯誤回答引用「小胖吃台北」等來源 | ✅ |
 | 4 | 「修正清單」 | 依嚴重度排序，高嚴重度（公休日、歇業）在前；每項列出要改的文章；可打勾標記完成 | ✅ |
 | 5 | `GET /api/shops/{id}/health-checks/latest` | 與第 2 步是同一筆 | ✅ |
 
-### 正常情境：真實店家（需要 SerpApi 金鑰，會花額度）
+### 正常情境：看真實店家的快照（不需要金鑰）
 
 | # | 操作 | 預期結果 | 實際結果 |
 |---|---|---|---|
-| 1 | 設定 SerpApi 金鑰後啟動後端，用上方「建立真實店家」的指令建立巷子龍家常菜 | 200，回傳店家 id，`isDemo: false` | ✅ |
+| 1 | 啟動後端後執行 `backend/scripts/load-real-shop.sh` | `Real shop snapshot loaded.` | ✅ |
+| 2 | 首頁選「巷子龍家常菜」 | 直接看到 2026-12-23 的報告：能見度 33%、講對率 80%；3 個 AI 的真實回答與引用來源 | ✅ |
+
+### 正常情境：真實店家重新健檢（需要 SerpApi 金鑰，會花額度）
+
+| # | 操作 | 預期結果 | 實際結果 |
+|---|---|---|---|
+| 1 | 設定 SerpApi 金鑰後啟動後端，用上方「自己建立真實店家」的指令建立巷子龍家常菜（沒有匯入快照時） | 200，回傳店家 id，`isDemo: false` | ✅ |
 | 2 | 首頁選「巷子龍家常菜」，按「開始健檢」 | 約 2～4 分鐘、約 22 次 SerpApi 查詢（21 題次＋1 次 Google 地圖）；3 個 AI（Gemini、AI Overviews、AI Mode）共 21 則真實回答，ChatGPT 顯示「—」 | ✅ 3 分 28 秒，200；伺服器日誌中 `api_key` 出現 0 次 |
 | 3 | 看報告 | 推薦矩陣、能見度排名出現 Google 地圖上的同區湘菜競品 | ✅ 能見度 33%、講對率 80%；湘八老 50%，高於巷子龍 33% |
 
@@ -241,6 +267,8 @@ backend/                          .NET 10
   tests/ShopSight.UnitTests       NUnit 單元測試（SerpApi 以 stub 取代）
   tests/ShopSight.IntegrationTests  NUnit 整合測試（Testcontainers 啟動 PostgreSQL）
   scripts/reset-demo.sh           還原示範店
+  scripts/load-real-shop.sh       匯入真實店家的健檢快照（real-shop-snapshot.sql）
+  scripts/export-real-shop.sh     重新匯出真實店家的健檢快照
 frontend/                         Nuxt 4（Vue 3）＋ Pinia，ssr: false
   app/api/                        mock/（Mock API）與 http.ts（呼叫 .NET）二擇一
   app/pages/                      健檢報告、來源分析、修正清單、店家資料

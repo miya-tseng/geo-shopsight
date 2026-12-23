@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>ShopSight AI 使用與資安紀錄</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #12302a; --deep: #0b3d35; --green: #1f7a63; --mint: #e9f2ee; --bg: #f6f6f2; --line: #d9e3de; --muted: #4f5f5a; --warn: #b5651d; }
+  body { font-family: "PingFang TC", "Noto Sans TC", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .s { width: 1280px; height: 720px; padding: 84px 86px 60px; position: relative; overflow: hidden; background: var(--bg); page-break-after: always; display: flex; flex-direction: column; }
+  .s.mint { background: var(--mint); }
+  .s.dark { background: var(--deep); color: #f2f7f5; }
+  .kick { font-size: 16px; font-weight: 700; letter-spacing: .1em; color: var(--green); margin-bottom: 10px; }
+  .dark .kick { color: #8fd3bd; }
+  h1 { font-size: 72px; font-weight: 900; line-height: 1.15; }
+  h2 { font-size: 42px; font-weight: 900; line-height: 1.25; margin-bottom: 30px; color: var(--deep); }
+  .dark h2 { color: #fff; }
+  .row { display: flex; gap: 36px; flex: 1; min-height: 0; }
+  .card { background: #fdfdfb; border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px; }
+  .card.dk { background: var(--deep); color: #f2f7f5; border-color: var(--deep); }
+  .card h3 { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+  .card p, .card li { font-size: 19px; line-height: 1.7; }
+  .card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .card li::before { content: "•"; margin-right: 12px; }
+  .lbl { font-size: 16px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+  .dk .lbl { color: #8fd3bd; }
+  .txt { font-size: 18px; line-height: 1.7; color: var(--muted); margin-bottom: 18px; }
+  .ask { background: #fdfdfb; border-left: 6px solid var(--green); border-radius: 0 12px 12px 0; padding: 16px 22px; margin-bottom: 18px; }
+  .ask p { font-size: 18px; line-height: 1.7; }
+  .ask .sub { font-size: 15px; color: var(--muted); margin-top: 6px; }
+  .judge h3 { font-size: 30px; margin: 6px 0 20px; line-height: 1.35; }
+  .judge p { font-size: 18px; line-height: 1.75; margin-bottom: 16px; color: #d9ebe5; }
+  .judge b { color: #8fd3bd; }
+  .judge .lim { color: #f1c58a; font-size: 17px; }
+  .big { font-size: 96px; font-weight: 900; color: var(--green); line-height: 1; }
+  .shot { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .shot img { display: block; width: 100%; border-radius: 6px; }
+  .cap { font-size: 17px; color: var(--muted); margin-top: 10px; }
+  .mono { font-family: Menlo, monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 20px; }
+  th { background: var(--deep); color: #fff; text-align: left; padding: 18px 20px; font-size: 18px; }
+  td { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  td:first-child { font-weight: 800; color: var(--deep); }
+</style>
+</head>
+<body>
+
+<section class="s dark" style="padding-top:96px">
+  <div class="kick" style="font-size:18px">SHOPSIGHT・在地店家的 GEO 健檢</div>
+  <h1>AI 使用與資安紀錄</h1>
+  <p style="font-size:24px;color:#cfe3dc;margin-top:18px">代表性提示詞・自身判斷與修正・風險對照與防護實測</p>
+  <p style="font-size:19px;color:#9cc3b6;margin-top:12px">應徵後端工程師（.NET）</p>
+  <div class="shot" style="position:absolute;right:86px;bottom:60px;width:700px;border-left:4px solid #c98a8a"><img src="img/ai-report.png"></div>
+</section>
+
+<section class="s">
+  <div class="kick">摘要</div>
+  <h2>用 AI 加速，由我判斷與驗證</h2>
+  <div class="row" style="gap:22px;flex:none;height:390px">
+    <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="big">3</div><h3 style="margin-top:18px">代表性提示詞</h3></div>
+    <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="big">4</div><h3 style="margin-top:18px">AI 出錯並修正</h3></div>
+    <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="big">5</div><h3 style="margin-top:18px">風險對照</h3></div>
+    <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="big">4</div><h3 style="margin-top:18px">防護實測</h3></div>
+  </div>
+  <p class="cap" style="margin-top:28px;font-size:19px">後端 99 個測試全數通過（單元 76、整合 23）</p>
+</section>
+
+<section class="s mint">
+  <div class="kick">分工</div>
+  <h2>題目、範圍、架構由我決定，AI 負責執行</h2>
+  <div class="row">
+    <div class="card dk" style="flex:1.15;padding:34px 30px"><h3>由我決定</h3>
+      <ul><li><b>題目</b>：從 5 個候選中選定在地店家 GEO 健檢</li><li><b>MVP 範圍</b>：只做一條核心流程，不做定期監測</li><li><b>整體架構</b>：DDD 四層，外部 AI 服務用介面隔開</li><li><b>品質底線</b>：失敗顯示錯誤，不用假資料</li><li>誤判要修還是列限制；commit／push 由我下指令</li></ul></div>
+    <div class="card" style="flex:1;padding:34px 30px"><h3>由 AI 執行，我檢查</h3>
+      <ul><li>發想候選題目、查競品與公開資料</li><li>依我定的架構寫程式與測試</li><li>查 SerpApi 文件、提出選項</li><li>真實實測、讀原文找問題</li><li>整理文件</li></ul></div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="kick">代表性提示詞 1｜需求釐清</div>
+  <h2>寫程式之前，先釐清 MVP、畫出 e2e 架構</h2>
+  <div class="row">
+    <div style="flex:1">
+      <div class="lbl">情境</div>
+      <p class="txt">題目選定後想做的功能很多。直接開始寫，容易每個功能都做一半、串不起來。</p>
+      <div class="ask"><div class="lbl">我問 AI</div><p>「我想做給在地小餐廳的 GEO 健檢：檢查 AI 有沒有推薦這家店、有沒有講錯，追出錯誤來自哪篇文章，告訴店家怎麼改。請先幫我釐清 MVP 需要的功能，畫出 e2e 的架構圖。」</p></div>
+      <div class="lbl">AI 整理出</div>
+      <p class="txt">MVP 功能清單與 e2e 流程：前端 → API → 問 AI → 比對店家資料 → 存資料庫 → 回傳報告。</p>
+    </div>
+    <div class="card dk judge" style="flex:1">
+      <div class="lbl">我的判斷</div>
+      <h3>先讓一條流程從頭跑到尾，<br>其他都不做</h3>
+      <p><b>為什麼｜</b>店家要的不是分數，而是「哪裡錯、去哪改」。「健檢 → 追來源 → 修正清單」通了，就能證明核心價值；定期監測、帳號不影響這件事，先不做。</p>
+      <p><b>結果｜</b>依架構圖先定好 API 與資料欄位才實作；每一步都有對應的 API、錯誤處理與測試。</p>
+    </div>
+  </div>
+</section>
+
+<section class="s mint">
+  <div class="kick">e2e 架構</div>
+  <h2 style="margin-bottom:20px">一條流程，從前端到四個 AI</h2>
+  <div style="display:flex;gap:30px;align-items:flex-end"><div class="shot" style="width:820px;flex:none"><img src="img/arch.png"></div>
+  <p class="cap">依目前程式整理<br>完整圖：docs/架構圖.png</p></div>
+</section>
+
+<section class="s">
+  <div class="kick">代表性提示詞 2｜範圍取捨</div>
+  <h2>程式越寫越複雜，我決定砍掉一塊</h2>
+  <div class="row">
+    <div style="flex:1">
+      <div class="lbl">情境</div>
+      <p class="txt">為了讓示範店「照清單改完，分數就會上升」，我加了「模擬修正」，程式越改越亂。</p>
+      <div class="ask"><div class="lbl">我問 AI</div><p>「現在程式有點太複雜了，幫我看哪裡最複雜、哪些可以刪？先列出來就好，不要直接改，要刪什麼我來決定。」</p></div>
+      <div class="lbl">AI 分析</div>
+      <p class="txt">最複雜的就是「模擬修正」：正式的 API 為了它多了一個只有示範才用得到的參數，從前端一路傳到資料庫。</p>
+    </div>
+    <div class="card dk judge" style="flex:1">
+      <div class="lbl">我的判斷</div>
+      <h3>MVP 變小，架構不變</h3>
+      <p><b>為什麼｜</b>正式 API 不該為了 Demo 好看而存在。「是不是示範店」是店家本身的屬性，放在 Shop 裡就好，不用另外維護一份清單。</p>
+      <p><b>結果｜</b>拿掉模擬修正和手做的假資料，刪掉約 700 行，程式回到原本的寫法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="kick">代表性提示詞 3｜失敗處理</div>
+  <h2>付費的 AI 服務掛掉時，要顯示什麼？</h2>
+  <div class="row">
+    <div style="flex:1">
+      <div class="lbl">情境</div>
+      <p class="txt">健檢要透過付費服務 SerpApi 去問 4 個 AI。它可能失敗：金鑰錯誤、等太久沒回應、額度用完。</p>
+      <div class="ask"><div class="lbl">我問 AI</div><p>「如果 SerpApi 失敗，有哪些處理方式？每一種對店家會有什麼影響？另外告訴我金鑰存在哪裡，但不要打開它。」</p></div>
+      <div class="lbl">AI 建議</div>
+      <p class="txt">失敗時改用假資料顯示，畫面才不會空白。</p>
+    </div>
+    <div class="card dk judge" style="flex:1">
+      <div class="lbl">我的判斷</div>
+      <h3>不用假資料：<br>顯示錯誤，保留上一次的真實報告</h3>
+      <p><b>為什麼｜</b>假資料算出來的分數看起來像真的，店家會照著去改，結果改錯地方，之後就不會再相信這份報告。</p>
+      <p><b>結果｜</b>4 個 AI 全部失敗：顯示錯誤（503），這次不存紀錄；只有部分失敗：只用成功的 AI 算分數。金鑰存在專案外面（user-secrets），AI 從頭到尾沒讀過。</p>
+      <p class="lim">限制：部分失敗時算分數的題數變少，這次和上次的分數不能直接比。</p>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="kick">問題 01｜AI 哪一次幫我省下最多時間？</div>
+  <h2>串接 SerpApi：四個 AI 格式都不同，AI 讀文件一次整理好</h2>
+  <div class="row" style="align-items:center;gap:0">
+    <div style="width:360px;display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="padding:16px 22px"><h3 style="font-size:21px;margin-bottom:4px">ChatGPT、Gemini</h3><p class="mono" style="font-size:16px;color:var(--muted)">markdown</p></div>
+      <div class="card" style="padding:16px 22px"><h3 style="font-size:21px;margin-bottom:4px">AI Mode</h3><p class="mono" style="font-size:16px;color:var(--muted)">reconstructed_markdown</p></div>
+      <div class="card" style="padding:16px 22px"><h3 style="font-size:21px;margin-bottom:4px">AI Overviews</h3><p class="mono" style="font-size:16px;color:var(--muted)">text_blocks＋page_token</p></div>
+    </div>
+    <div style="width:40px;height:2px;background:var(--green)"></div>
+    <div class="card dk" style="padding:24px 26px"><div class="lbl">統一解析</div><h3 style="margin:0">SerpApiAnswerProvider</h3></div>
+    <div style="width:40px;height:2px;background:var(--green)"></div>
+    <div class="card" style="flex:1;border:1.5px solid var(--green);padding:24px 26px"><div class="lbl">輸出</div><h3 style="margin:0">回答、引用來源、競品</h3></div>
+  </div>
+  <p class="cap" style="font-size:19px">AI 讀完文件寫出解析程式，再用假的回應寫測試：不花任何額度，就能驗證各種格式和失敗情況</p>
+</section>
+
+<section class="s mint">
+  <div class="kick">問題 02、03｜哪一次出錯？我如何發現並修正？</div>
+  <h2 style="margin-bottom:22px">AI 出錯 4 次：我怎麼發現、怎麼修</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1">
+    <div class="card" style="padding:18px 26px;display:flex;flex-direction:column;justify-content:center"><h3 style="font-size:25px;margin-bottom:8px">① 系統判斷錯</h3><p style="font-size:20px">原文寫「不提供線上訂位」，系統判成「有」</p><p style="font-size:17px;color:var(--muted);margin-top:6px">發現：逐則讀原文 → 修正：先寫測試重現，再修</p></div>
+    <div class="card" style="padding:18px 26px;display:flex;flex-direction:column;justify-content:center"><h3 style="font-size:25px;margin-bottom:8px">② AI 讓示範畫面「灌水」</h3><p style="font-size:20px">AI 做示範資料時，自己補上系統根本算不出來的競爭對手店名</p><p style="font-size:17px;color:var(--muted);margin-top:6px">發現：改接真的後端，排名只剩一家 → 修正：刪掉這份資料，真的去做競品比對</p></div>
+    <div class="card" style="padding:18px 26px;display:flex;flex-direction:column;justify-content:center"><h3 style="font-size:25px;margin-bottom:8px">③ 測試寫錯</h3><p style="font-size:20px">AI 以為「只修公休日，講對率就會上升」</p><p style="font-size:17px;color:var(--muted);margin-top:6px">發現：測試失敗後讀程式 → 修正：程式是對的，改測試</p></div>
+    <div class="card" style="padding:18px 26px;display:flex;flex-direction:column;justify-content:center"><h3 style="font-size:25px;margin-bottom:8px">④ 差點刪掉資安測試</h3><p style="font-size:20px">AI 想刪一個叫「骨架測試」的檔案</p><p style="font-size:17px;color:var(--muted);margin-top:6px">發現：刪之前先打開，裡面是資安測試 → 修正：改名保留</p></div>
+  </div>
+  <p class="cap" style="font-size:17px;margin-top:16px"><b style="color:var(--deep)">平常的檢查方法｜</b>每次改完跑全部測試；用真實店家實測並讀原文；畫面自己點過確認</p>
+</section>
+
+<section class="s">
+  <div class="kick">風險對照</div>
+  <h2>5 項風險，4 項有實測結果</h2>
+  <table>
+    <tr><th style="width:32%">風險</th><th style="width:38%">防護</th><th>結果</th></tr>
+    <tr><td>金鑰外洩</td><td>user-secrets、不記錄網址</td><td>通過：日誌 0 次</td></tr>
+    <tr><td>付費 API 濫用</td><td>10 分鐘只能健檢一次</td><td>通過：回 429</td></tr>
+    <tr><td>輸入驗證、SQL Injection</td><td>Domain 驗證、參數化查詢</td><td>通過：回 422、未寫入</td></tr>
+    <tr><td>XSS</td><td>不用 v-html、只留 http(s) 連結</td><td>通過：javascript: 被過濾</td></tr>
+    <tr><td>越權存取</td><td>MVP 未做帳號</td><td style="color:var(--warn);font-weight:800">已知限制</td></tr>
+  </table>
+</section>
+
+<section class="s mint">
+  <div class="kick">防護實測 ①</div>
+  <h2>錯誤資料寫不進資料庫</h2>
+  <div class="row">
+    <div style="flex:1.1">
+      <div class="shot"><img src="img/ai-form.png"></div>
+      <p class="cap">前端：即時提示</p>
+    </div>
+    <div style="flex:1">
+      <div class="lbl" style="font-size:18px;margin-bottom:12px">後端：跳過前端直接打 API</div>
+      <pre class="mono" style="background:#0f201d;color:#e8f1ee;border-radius:14px;padding:22px 26px;font-size:18px;line-height:1.7;white-space:pre-wrap">PUT /api/shops/{id}
+{ …其他欄位, "name": "" }
+
+→ 422
+{ "detail": "請填寫店名",
+  "field": "name" }</pre>
+      <div class="card" style="margin-top:18px;background:#eef6f2"><h3 style="margin:0;font-size:21px">再查一次：資料庫沒被改</h3></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="kick">防護實測 ②</div>
+  <h2>付費 API 不被濫用，金鑰不外洩</h2>
+  <div class="row">
+    <div style="flex:1.1">
+      <div class="shot"><img src="img/ai-429.png"></div>
+      <p class="cap">10 分鐘內重新健檢 → 被擋下</p>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <div class="card"><div class="big" style="font-size:72px">429</div><h3 style="margin:10px 0 0">不呼叫付費 API</h3></div>
+      <div class="card"><div class="big" style="font-size:72px">0 次</div><h3 style="margin:10px 0 0">日誌出現 api_key</h3></div>
+    </div>
+  </div>
+</section>
+
+<section class="s dark">
+  <div class="kick">使用 AI 時的資安與隱私</div>
+  <h2>秘密不進 AI，交付前再檢查</h2>
+  <div class="row" style="gap:22px;flex:none;height:400px">
+    <div class="card" style="flex:1;background:#164a41;border-color:#164a41;color:#fff;display:flex;flex-direction:column;justify-content:center"><h3>金鑰不進 AI 對話</h3><p style="color:#cfe3dc">AI 只知道存放位置</p></div>
+    <div class="card" style="flex:1;background:#164a41;border-color:#164a41;color:#fff;display:flex;flex-direction:column;justify-content:center"><h3>不提交真實個資</h3><p style="color:#cfe3dc">示範資料全為虛構</p></div>
+    <div class="card" style="flex:1;background:#164a41;border-color:#164a41;color:#fff;display:flex;flex-direction:column;justify-content:center"><h3>交付前掃描</h3><p style="color:#cfe3dc">無金鑰、密碼、個資</p></div>
+  </div>
+</section>
+
+</body>
+</html>
